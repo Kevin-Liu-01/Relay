@@ -10,6 +10,10 @@ earlier generic R. It is not a font glyph or a third-party logo.
 - Editable master: [`relay-mark.svg`](../src/assets/relay-mark.svg), 64×64.
 - Browser fallback: [`relay-favicon.ico`](../src/assets/relay-favicon.ico), 16×16 and 32×32.
 - Touch/bookmark icon: [`relay-touch.png`](../src/assets/relay-touch.png), 180×180.
+- Root `/favicon.ico`: [`public/favicon.ico`](../public/favicon.ico), 16×16, 32×32 and 48×48, for
+  crawlers and clients that request it directly. Google needs a square multiple of 48px.
+- Logo PNG: [`public/relay-logo.png`](../public/relay-logo.png), 512×512, the stable logo URL in
+  the home page's schema.org data.
 - Live and Lab wordmarks use the same SVG at 30px and 28px. The adjacent text names
   the link; the image has empty alt text to avoid repeating “Relay.”
 - All five HTML entries declare the same icons. Vite emits same-origin hashed
@@ -18,7 +22,7 @@ earlier generic R. It is not a font glyph or a third-party logo.
 Raster exports are checked in, so a normal build needs no graphics dependency.
 After editing the master, run `node scripts/brand-assets.mjs` with `sharp` available,
 or pass the absolute path to an existing `sharp/package.json`. The current exports
-use sharp 0.35.4. This generator emits both ICO resolutions and the touch icon
+use sharp 0.35.4. This generator emits both favicons, the touch icon and the logo PNG
 without changing the SVG. No external asset download or paid generation is needed.
 
 The presentation embeds the same master, and the README header carries the same
