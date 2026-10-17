@@ -57,7 +57,7 @@
     "docs/expected-results.md": "7044440bf620a9ef6c6c540d7ced417481b3f2e538a0d6b75a3ea35040acfeab",
     "docs/free-tier.md": "d778c1d87ee52607c8c4c25e6ff4eb9314b708dcb5a08a9290ddaa09836145e8",
     "docs/handoff.md": "0b03d14c90553a3c33d4aa519c86e59602301bd5ff031d0f47dbe052ad4af74f",
-    "docs/hosting.md": "382dc2fa28fc04e7feb77c83fdf268d48b2366520b0a64f61a9bc3677ed95080",
+    "docs/hosting.md": "6f3acfa52e0094a0ed9a32f023374a363bdf4d37afc60b47c35bc534d0e1073b",
     "docs/interface-controls.md": "eaefa5d7334c5655568a24b38220dc90994bbd49f2e8511e625bd876ed7faf80",
     "docs/lab-live-comparison-v2.json": "010d318e734a972ada96350b1e0f0c0c007b9adf554342b2d4af906201f03e58",
     "docs/lab-live-comparison.json": "96509d299540a4ec3f651b9c4ac8a4788495f96e606c1087e64c30e0a27de8fd",
@@ -104,10 +104,10 @@
     "hosted/task-expectations.mjs": "9cf59ea233c7220e35687e5da1047b046f66abfc42287e4d03a3e571f0df535c",
     "index.html": "32e2dcf056109ca7d1134772d597f4a4a29887f47c69abd3e613182210135cb7",
     "lab.html": "0220bdebe9545e109be89c71f010730e14966680193661381a656074a5d33e7d",
-    "live.html": "e5caa6b919d8e0a5c9bad7ee61261cd33a0b4a7ac00aebe70a7e83c25e4e50e9",
+    "live.html": "702ba39d1cbb277db0119be90f79039ca41a04f54d77140c0a9702013334fb58",
     "package-lock.json": "b12576b8efae5cdaf6cd38e58611304ccbcd84af4692404f57cea3022ffb7d19",
     "package.json": "f4dd79bd9a70bc76440332654af74a635a499d254bfd31eeb27feea4fd66585f",
-    "play.html": "b3d39dfa9b513572ff34c8b485b9daae1ea630386fec2b0a1f71b8dd81609353",
+    "play.html": "d2525a6fda150c8c38d4f07ac7fbb4d390f3c354891e044aa1cb7b72ba49ddef",
     "playwright.config.mjs": "830ddbe9a1203f9d849106ce3c5bcd570d4fded8360544b68414823d07c308e4",
     "replay.html": "107125c515a9113ec8f79f5ea5e5d17246f120f4a641871f87e28bbdaba4baf6",
     "runner/audit.mjs": "dacc177eb3e823d9f35f63e0748ba254ed58e31ef998b918488426964e8e9c79",
@@ -330,7 +330,7 @@
     "tests/trial-library.test.mjs": "e972a39444b16b0c77051dd157c15f7867c5e5165011b4cab3ec0df0bf33831e",
     "tests/visual-assets.test.mjs": "0ed4b9672ba267a319a47a2c2f2fb112f4fb2a9ea7e68d12ccd571d9fb8bd821",
     "tests/workflow-graders.test.mjs": "0355289dd6b3117ef848064c0495d14b9ff59eb5e9444cab78b54d75102398a9",
-    "vercel.json": "dec0dfb29cf81b17f954ed36e0a1f45d5136ffe29ef41155bc098fc15b6f80d5",
+    "vercel.json": "09f32f22403300850810dc363f219e7833fc7961baac15c0e07d7d48598e061b",
     "vite.config.mjs": "875c1721cdb2e1b7be310e736e9eb9b8f9f9316c5ae7c66cbd0787c9ac191070"
   }
 }

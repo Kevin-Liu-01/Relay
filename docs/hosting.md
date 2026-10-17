@@ -79,7 +79,6 @@ flowchart LR
   not keys, prompts, workspace state, model responses or personal run history.
 - Each run owns a random temporary directory, loopback application/control listeners, control secret, SQLite sessions and fresh browser contexts. Normal completion/disconnect closes them and deletes temporary run files. Forced process termination can prevent cleanup; temporary files are not durable storage or a recovery guarantee.
 - The observer receives initial/final state and grader results as audit evidence. The model receives only its configured observation interface, not the observer's final audit or control secret.
-- **Analytics.** On relay.kevinliu.studio, the home page and `/play` load Google Analytics 4, which measures visits (pages, device, approximate location) to see what people use. No ads or ad personalisation. Visitors in the EEA, UK and Switzerland are measured without analytics cookies (Consent Mode). Like any script on this origin, gtag.js could read local storage; Relay sends it no keys, prompts or run data. Opt out: https://tools.google.com/dlpage/gaoptout.
 
 ## Bounds and costs
 
