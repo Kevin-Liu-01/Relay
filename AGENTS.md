@@ -88,6 +88,10 @@ Preserve the newer 20-slide story and verified tables when changing the style.
 
 ## Viewport layout
 
+Katagami Sans sets the interface, results and review from one variable Latin
+subset (`src/assets/fonts/katagami-sans.woff2`, weights 400 to 700). The deck
+keeps Camber and the Slack workspace keeps Lato.
+
 The homepage shell owns `100dvh` in three rows: the header, the arena and the
 one-sentence composer (Ask [model] to [task] through [interface], then Run) at
 the bottom. None of them shrinks; the arena fills the space between header and

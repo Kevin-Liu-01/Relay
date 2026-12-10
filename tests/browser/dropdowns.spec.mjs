@@ -201,7 +201,8 @@ test('custom menus: task icons, pointer, keyboard, typeahead, dismissal and dial
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
     await expect(task).toBeFocused();
-    await page.keyboard.press('Tab');
+    // The sentence reads Ask [model] to [task], so the model comes first.
+    await page.keyboard.press('Shift+Tab');
     const model = page.getByRole('combobox', { name: 'Model', exact: true });
     await expect(model).toBeFocused();
     await model.click();

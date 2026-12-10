@@ -124,7 +124,8 @@ test('hosted UI: BYOK, live Jev decisions, audit, replay, remembered connection 
       /^"?Relay Sans"?,/,
     );
     const headingTracking = await brandHeading.evaluate((el) => getComputedStyle(el).letterSpacing);
-    expect(parseFloat(headingTracking)).toBeGreaterThan(0);
+    // Katagami needs no tracking at this size; it must never be negative.
+    expect(headingTracking === 'normal' || parseFloat(headingTracking) >= 0).toBe(true);
     await page.screenshot({ path: 'evidence/visual/relay-live.png', fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -192,7 +193,10 @@ test('hosted UI: BYOK, live Jev decisions, audit, replay, remembered connection 
     await expect(page.locator('.decision-panel')).toBeHidden();
     await expect(page.getByLabel('Replay step')).toBeInViewport();
     const focusedGeometry = await page.locator('.viewport').boundingBox();
-    expect(focusedGeometry.width).toBeGreaterThan(1400);
+    // Focus gives the frame the largest 16:10 box that fits, so the capture
+    // and its cursor map 1:1 with no letterbox inside the frame.
+    expect(focusedGeometry.width).toBeGreaterThan(1200);
+    expect(focusedGeometry.width / focusedGeometry.height).toBeCloseTo(1.6, 1);
     expect(focusedGeometry.height).toBeLessThan(900);
     await page.screenshot({ path: 'evidence/visual/relay-workspace-focus.png', fullPage: true });
     await page.keyboard.press('Escape');

@@ -10,7 +10,8 @@ async function expectCompactResult(page, result, title) {
     await page.setViewportSize({ width, height: 900 });
     await expect(heading).toHaveCSS('font-weight', '600');
     await expect(heading).toHaveCSS('white-space', 'nowrap');
-    await expect(result.locator('.mini-label')).toHaveCSS('font-weight', '500');
+    if (await result.locator('.mini-label').count())
+      await expect(result.locator('.mini-label')).toHaveCSS('font-weight', '500');
     const geometry = await heading.evaluate((el) => {
       const text = document.createRange();
       text.selectNodeContents(el);

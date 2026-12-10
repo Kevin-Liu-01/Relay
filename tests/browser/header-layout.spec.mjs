@@ -43,13 +43,16 @@ test('one-sentence composer keeps every run control reachable, sized and keyboar
       expect(geometry.arena.top).toBeGreaterThanOrEqual(geometry.nav.bottom - 1);
       expect(geometry.composer.top).toBeGreaterThanOrEqual(geometry.arena.bottom - 1);
       expect(geometry.height - geometry.composer.bottom).toBeLessThanOrEqual(24);
-      expect(geometry.access.right + 4).toBeLessThanOrEqual(geometry.run.left);
-      expect(
-        Math.abs(
-          (geometry.access.top + geometry.access.bottom) / 2 -
-            (geometry.run.top + geometry.run.bottom) / 2,
-        ),
-      ).toBeLessThan(1);
+      // At the narrowest widths Run may take its own row below the access switch.
+      if (geometry.run.top < geometry.access.bottom) {
+        expect(geometry.access.right + 4).toBeLessThanOrEqual(geometry.run.left);
+        expect(
+          Math.abs(
+            (geometry.access.top + geometry.access.bottom) / 2 -
+              (geometry.run.top + geometry.run.bottom) / 2,
+          ),
+        ).toBeLessThan(1);
+      }
       // One sentence on wide screens.
       if (width >= 1280) expect(geometry.composer.height).toBeLessThan(80);
       for (const name of ['Task', 'Model', 'Interface']) {

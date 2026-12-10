@@ -412,7 +412,8 @@ button.primary.run-trigger:hover:not(:disabled) {
 .workspace-focus > .composer {
   display: none;
 }
-.workspace-focus .arena {
+.live-shell.workspace-focus .arena {
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   padding: 0 12px 12px;
   border-radius: 16px;
@@ -551,8 +552,12 @@ button.primary.run-trigger:hover:not(:disabled) {
   .access-switch:not(:has(button:enabled)) {
     display: none;
   }
+  .composer-actions {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
   .run-actions {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
   }
   .run-trigger {
@@ -586,7 +591,7 @@ button.primary.run-trigger:hover:not(:disabled) {
 }
 .result-card h3 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
 }
 .result-card .mini-label {
   display: block;
@@ -657,4 +662,11 @@ button.primary.run-trigger:hover:not(:disabled) {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* The verdict title stays on one line in the narrow two-column range. */
+@media (max-width: 1000px) {
+  .result-card h3 {
+    font-size: 17px;
+  }
 }
