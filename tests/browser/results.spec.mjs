@@ -17,7 +17,7 @@ test('results: homepage access, numeric sorting, all model/task traces and cost 
   try {
     await page.goto(base);
     await expect(
-      page.getByRole('link', { name: 'Results & replays', exact: true }),
+      page.getByRole('link', { name: 'Results', exact: true }),
     ).toHaveAttribute('href', '/results');
     await page
       .locator('.nav')

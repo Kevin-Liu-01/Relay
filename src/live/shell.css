@@ -1,0 +1,561 @@
+/* The console shell: header, one framed workspace, and a one-sentence composer.
+   Loaded last; it owns layout. The shell owns 100dvh and never scrolls on desktop. */
+:root {
+  --ground: #f6f4f1;
+  --paper: #fff;
+  --ink: #1d1822;
+  --muted: #6d6574;
+  --faint: #a79fae;
+  --line: rgb(29 24 34 / 0.08);
+  --plum: #35263f;
+  --pass: #16794c;
+  --lift: 0 1px 2px rgb(29 24 34 / 0.06), 0 10px 28px -8px rgb(29 24 34 / 0.16);
+  color: var(--ink);
+  background: var(--ground);
+}
+body {
+  background: var(--ground);
+}
+
+.live-shell {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'nav' 'error' 'arena' 'composer';
+  padding: 0 24px max(20px, env(safe-area-inset-bottom));
+  gap: 0;
+}
+.live-shell > .nav {
+  grid-area: nav;
+}
+.live-shell > .error {
+  grid-area: error;
+  margin-bottom: 12px;
+}
+.live-shell > .arena {
+  grid-area: arena;
+}
+.live-shell > .composer {
+  grid-area: composer;
+}
+
+/* Header */
+.nav {
+  min-height: 64px;
+  gap: 24px;
+}
+.nav .wordmark {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.nav .wordmark a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.nav .wordmark .relay-mark {
+  margin: 0;
+}
+.nav-links {
+  gap: 4px;
+}
+.nav-links > a,
+.nav-links > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav-links > a:hover,
+.nav-links > button:hover:not(:disabled) {
+  background: rgb(29 24 34 / 0.05);
+  color: var(--ink);
+}
+.nav-links > .icon {
+  padding: 8px;
+}
+.nav .count {
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 9px;
+  background: var(--plum);
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arena: the workspace stage, plus the run thread once a run exists. */
+.arena {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  gap: 20px;
+}
+.workspace-expanded .arena {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.viewport-column {
+  gap: 10px;
+}
+.workspace-top {
+  height: 32px;
+  padding: 0 4px;
+  border: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.workspace-top [role='status'] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.workspace-task {
+  font-size: 13px;
+}
+
+/* The stage sizes one 16:10 frame to fit, so the agent cursor maps 1:1. */
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.viewport {
+  flex: none;
+  width: min(100cqw, 100cqh * 1.6);
+  height: min(100cqh, 100cqw / 1.6);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+.watch-replay {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.watch-replay:hover:not(:disabled) {
+  background: var(--paper);
+}
+.viewport-tag {
+  right: 14px;
+  bottom: 14px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 11px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: var(--lift);
+}
+.timeline {
+  height: 40px;
+  padding: 0 4px;
+  border: 0;
+  font-size: 12px;
+}
+.timeline button {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.live-shell:not(.workspace-focus) .viewport-column > .task-comparison {
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* The run reads as one thread: task, model, then the grader's verdict. */
+.decision-panel {
+  border: 0;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+  padding: 20px;
+  gap: 4px;
+}
+.thread-message {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.thread-task {
+  padding-bottom: 16px;
+}
+.thread-task img {
+  border-radius: 8px;
+}
+.thread-task h2 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.thread-task p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.decision-panel .model-heading {
+  padding: 4px 0 10px;
+}
+.decision-panel .model-heading h2 {
+  font-size: 15px;
+}
+.decision-panel .section-label h3,
+.decision-panel .section-label > span {
+  font-size: 12px;
+}
+.action b,
+.option span {
+  font-size: 13px;
+}
+.action small,
+.option b,
+.action-time {
+  font-size: 12px;
+}
+.action-number {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 7px;
+  background: var(--ground);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.thread-grader {
+  color: var(--faint);
+  font-size: 14px;
+  font-weight: 500;
+  grid-template-columns: 16px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px;
+}
+.decision-panel .quiet-note {
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+.panel-bottom > .full-width {
+  font-size: 13px;
+  color: var(--muted);
+}
+.episode-bar {
+  height: auto;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 0 12px;
+}
+.episode-bar button {
+  font-size: 12px;
+  border-radius: 10px;
+  background: var(--ground);
+}
+.episode-bar button.selected {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: #fff;
+}
+.decision-panel footer {
+  height: auto;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 0;
+  font-size: 12px;
+}
+.decision-panel footer small {
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* Composer: Ask [model] to [task] through [interface], then Run. */
+.composer {
+  justify-self: center;
+  max-width: 100%;
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 10px 10px 20px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+.sentence {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.sentence .word {
+  color: var(--muted);
+  font-size: 17px;
+}
+.composer .relay-select {
+  min-height: 42px;
+  max-width: 280px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  box-shadow: none;
+}
+.composer .relay-select:hover:not(:disabled),
+.composer .relay-select[data-state='open'] {
+  background: #eeebe7;
+}
+.composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.composer-actions > .icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--muted);
+}
+.access-switch {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  background: none;
+}
+.access-switch button {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.access-switch button[aria-pressed='true'] {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+.access-switch:has(button + button) button[aria-pressed='true'] {
+  background: var(--ground);
+}
+.run-actions {
+  gap: 6px;
+}
+.run-actions button {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.run-actions .stop {
+  padding: 0 16px;
+  background: #f6e7e8;
+  color: #963a48;
+}
+.run-trigger {
+  min-width: 112px;
+  padding: 0 22px;
+  background: var(--plum);
+}
+button.primary.run-trigger:hover:not(:disabled) {
+  background: #4b3858;
+}
+.composer-status {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 0 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.free-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--plum);
+}
+.queue-progress {
+  margin: 0;
+  color: var(--plum);
+}
+
+/* Focus mode keeps only the workspace. */
+.workspace-focus > .composer {
+  display: none;
+}
+.workspace-focus .arena {
+  gap: 0;
+  padding: 0 12px 12px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+.live-shell.workspace-focus .viewport {
+  width: min(100cqw, 100cqh * 1.6);
+  height: min(100cqh, 100cqw / 1.6);
+}
+
+@media (min-width: 1181px) {
+  .composer,
+  .sentence {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 1000px) {
+  .live-shell {
+    padding-inline: 16px;
+  }
+  .nav {
+    flex-wrap: nowrap;
+    min-height: 60px;
+  }
+  .nav-links {
+    flex-basis: auto;
+  }
+  /* Icon-only links keep their text as the accessible name. */
+  .nav-links > a span,
+  .nav-links > button span:not(.count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .workspace-expanded .arena {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+
+/* Phone: header, stage, thread, and the composer pinned at the thumb. */
+@media (max-width: 700px) {
+  .live-shell {
+    padding: 0 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .nav {
+    min-height: 56px;
+    gap: 8px;
+  }
+  .nav-links > a,
+  .nav-links > button {
+    padding: 8px;
+  }
+  .nav-links > .icon {
+    display: inline-flex;
+  }
+  .nav .count {
+    display: inline-block;
+  }
+  .arena,
+  .workspace-expanded .arena {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .viewport-column {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+  .stage {
+    flex: none;
+    container-type: inline-size;
+  }
+  .viewport {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.6;
+    min-height: 0;
+  }
+  .workspace-idle .viewport-column {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+  .watch-replay {
+    right: 8px;
+    bottom: 8px;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .decision-panel {
+    flex: none;
+    padding: 16px;
+  }
+  .composer {
+    justify-self: stretch;
+    margin-top: 12px;
+    padding: 14px;
+    gap: 12px;
+    border-radius: 22px;
+  }
+  .sentence {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 12px;
+    width: 100%;
+  }
+  .sentence .word {
+    font-size: 16px;
+  }
+  .composer .relay-select {
+    min-height: 40px;
+    max-width: 100%;
+    font-size: 15px;
+  }
+  .composer-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .composer-actions > .icon {
+    width: 40px;
+    height: 44px;
+  }
+  .access-switch button {
+    white-space: nowrap;
+  }
+  .run-actions {
+    flex: 1;
+  }
+  .run-trigger {
+    flex: 1;
+  }
+}
+@media (max-width: 360px) {
+  .composer-actions > .icon {
+    width: 34px;
+  }
+  .access-switch button {
+    padding: 0 8px;
+  }
+}

@@ -13,9 +13,7 @@ import {
   X,
   ChevronRight,
   ArrowUpRight,
-  Radio,
   Layers,
-  Eye,
   Workflow,
   Check,
   AlertTriangle,
@@ -30,6 +28,8 @@ import {
   Maximize2,
   Minimize2,
   Sparkles,
+  ChartColumn,
+  MousePointerClick,
 } from 'lucide-react';
 import Github from '@thesvg/react/github';
 import { ModelMark } from '../lab/model-mark.jsx';
@@ -43,6 +43,7 @@ import {
 } from './credentials.js';
 import './style.css';
 import './experience.css';
+import './shell.css';
 import { ActionSpotlight, OutcomeBadge, ResultCard, describeAction } from './feedback.jsx';
 import { ReplayPlayer, ReplayLibrary } from './replay.jsx';
 import { Duel } from './duel.jsx';
@@ -648,33 +649,31 @@ function App() {
         : catalog.length
           ? 'Connected. Open key settings.'
           : 'Connect a key.';
+  const composerHidden = ['duel', 'replay-player'].includes(modal);
   return (
     <div
       className={`live-shell ${run || busy ? 'workspace-expanded' : 'workspace-idle'} ${workspaceFocus ? 'workspace-focus' : ''}`}
     >
       <header className="nav">
-        <a className="wordmark" href="/">
-          <img className="relay-mark" src={relayMark} width="30" height="30" alt="" />
-          Relay
-          <span className="wordmark-dot" />
-        </a>
-        <div className="run-intro">
-          <h1>
-            Try out <span className="welcome-accent">Computer Use</span>
-          </h1>
-          <p>Give a model a Slack task. Watch it work, then inspect the result.</p>
-        </div>
-        <nav className="nav-links" aria-label="Main navigation">
-          <a className="try-slack" href="/play" target="_blank" rel="noreferrer">
-            <ArrowUpRight size={16} />
-            Try Slack
+        <h1 className="wordmark">
+          <a href="/">
+            <img className="relay-mark" src={relayMark} width="28" height="28" alt="" />
+            Relay
           </a>
-          <a className="try-slack" href="/results" target="_blank" rel="noreferrer">
-            <GitCompareArrows size={16} /> Results & replays
+        </h1>
+        <nav className="nav-links" aria-label="Main navigation">
+          <a href="/results" target="_blank" rel="noreferrer">
+            <ChartColumn size={16} aria-hidden="true" />
+            <span>Results</span>
+          </a>
+          <a href="/play" target="_blank" rel="noreferrer">
+            <MousePointerClick size={16} aria-hidden="true" />
+            <span>Try Slack</span>
           </a>
           <button onClick={() => setModal('history')}>
-            <History size={16} />
-            History{saved.length > 0 && <span className="count">{saved.length}</span>}
+            <History size={16} aria-hidden="true" />
+            <span>History</span>
+            {saved.length > 0 && <span className="count">{saved.length}</span>}
           </button>
           <a
             className="icon"
@@ -696,255 +695,91 @@ function App() {
           </button>
         </div>
       )}
-      <section className="control-bar" aria-label="Run controls">
-        <RelaySelect
-          label="Task"
-          disabled={busy}
-          value={task}
-          onChange={(id) => {
-            setTask(id);
-          }}
-          options={Object.entries(setup?.tasks ?? { 'channel-topic': 'Update a topic' }).map(
-            ([id, label]) => ({
-              value: id,
-              label,
-              icon: <TaskIcon task={id} />,
-              disabled: provider === 'typesafe' && !supportsChoice(id),
-              disabledReason: 'This workflow needs text composition. Choose a generative model.',
-            }),
-          )}
-        />
-        <RelaySelect
-          label="Model"
-          id="relay-model-selector"
-          open={modelMenuOpen}
-          onOpenChange={setModelMenuOpen}
-          disabled={busy || connecting}
-          value={model}
-          onChange={(id) => chooseModel(id)}
-          placeholder={connecting ? 'Loading models…' : 'Choose a model'}
-          placeholderIcon={<ModelMark />}
-          emptyText={
-            access === 'free'
-              ? 'Free models are temporarily unavailable'
-              : 'Connect a key to see models'
-          }
-          wide
-          options={catalog.map((m) => ({
-            value: m.id,
-            label: m.id,
-            icon: <ModelMark id={m.id} />,
-            disabled: !m.rates,
-            disabledReason:
-              m.unavailableReason ?? 'Published pricing unavailable for this exact model ID.',
-          }))}
-        />
-        <RelaySelect
-          label="Interface"
-          disabled={busy}
-          value={mode}
-          onChange={setMode}
-          options={Object.entries(MODES).map(([id, label]) => ({
-            value: id,
-            label,
-            icon: <ModeIcon mode={id} />,
-            disabled:
-              (access === 'free' && id === 'pixels') ||
-              (provider === 'typesafe' && ['pixels', 'api'].includes(id)),
-            disabledReason:
-              access === 'free'
-                ? 'Use your own key for pixel runs.'
-                : 'Jev supports Accessibility and Page JSON.',
-          }))}
-        />
-        <button
-          className="icon"
-          disabled={busy || access === 'free'}
-          aria-label="Run settings"
-          onClick={() => setModal('settings')}
-        >
-          <Settings2 size={17} />
-        </button>
-        <div className="launch-controls">
-          <div className="access-switch" role="group" aria-label="Model access">
-            <button
-              aria-pressed={access === 'free'}
-              disabled={busy || connecting || !setup?.free?.enabled}
-              onClick={() => access !== 'free' && connectFree()}
-              title={
-                setup?.free?.enabled
-                  ? 'Cheap models, no key required'
-                  : 'Free runs are not available yet'
-              }
-            >
-              <Sparkles size={15} aria-hidden="true" /> Free
-            </button>
-            <button
-              aria-pressed={access === 'byok'}
-              aria-description={keyConnectionDescription}
-              aria-busy={access === 'byok' && connecting}
-              title={keyConnectionDescription}
-              disabled={busy || connecting}
-              onClick={() => (access === 'byok' ? setModal('connect') : useOwnKey())}
-            >
-              {access === 'byok' && connecting ? (
-                <LoaderCircle className="busy-spinner" size={15} aria-hidden="true" />
-              ) : access === 'byok' && catalog.length ? (
-                <Check className="key-connected" size={15} aria-hidden="true" />
-              ) : (
-                <KeyRound size={15} aria-hidden="true" />
-              )}
-              Your key
-            </button>
-          </div>
-          <RunButton
-            label="Run"
-            busy={busy}
-            starting={!frame && !actions.length}
-            disabled={
-              !setup ||
-              connecting ||
-              (access === 'free'
-                ? !model || !rates || freeRemaining === 0
-                : !!catalog.length && !rates)
-            }
-            onStart={() => start()}
-            onStop={() => abort.current?.abort()}
-          />
-        </div>
-      </section>
-      <div className="run-toolbar">
-        {access === 'free' ? (
-          <span className="free-note">
-            <Sparkles size={14} />
-            {freeRemaining === null
-              ? '3 free runs a day'
-              : `${freeRemaining} free ${freeRemaining === 1 ? 'run' : 'runs'} left today`}
-            <span className="toolbar-dot">·</span> No key needed
-            <span
-              className="free-details"
-              title="Up to $0.05 per run. $5 shared daily allowance. Limits apply per network and reset at 00:00 UTC. Failed starts also count."
-            >
-              Limited daily allowance
-            </span>
-          </span>
-        ) : (
-          <>
-            <button
-              disabled={busy || connecting || !catalog.some((m) => m.rates) || mode === 'pixels'}
-              onClick={() => {
-                setBatchModels(model ? [model] : []);
-                setModelSearch('');
-                setModal('models');
-              }}
-            >
-              <Layers size={14} /> Try models
-            </button>
-            <button disabled={busy || connecting} onClick={() => setModal('duel')}>
-              <Swords size={14} />
-              1v1
-            </button>
-            <span>
-              ${cap.toFixed(2)} allowance / model · {steps} actions ·{' '}
-              {setup?.defaults.episodeSeconds ?? 180}s
-            </span>
-          </>
-        )}
-        {queue && (
-          <span role="status" className="queue-progress">
-            <progress aria-label="Completed queue runs" value={queue.completed} max={queue.total} />
-            <span>
-              {queue.stopped ? 'Queue paused' : busy ? 'Model queue' : 'Queue finished'} ·{' '}
-              {queue.completed} / {queue.total}
-            </span>
-            <span className="queue-detail">
-              {busy ? 'One workspace at a time' : 'Saved to History'}
-            </span>
-          </span>
-        )}
-      </div>
-      {!['duel', 'replay-player'].includes(modal) && (
+      {!composerHidden && (
         <main className="arena">
           <section className="viewport-column" aria-label="Live Slack workspace">
-            <div className="workspace-top">
-              <span className={`state-dot ${busy ? 'running' : ''}`} />
-              <span role="status">
-                {busy && !frame && !actions.length
-                  ? 'Starting workspace…'
-                  : connecting
-                    ? 'Loading models…'
-                    : state}
-              </span>
-              <span className="workspace-task" title={episode?.instruction}>
-                {workspaceFocus && episode
-                  ? `${episode.cell.model.id} · ${busy && episode.inFlight ? 'Choosing the next move' : latestAction ? describeAction(latestAction.action, episode.currentObservation) : state}`
-                  : (episode?.instruction ?? 'Northstar · a fictional Slack workspace')}
-              </span>
-              <span className="read-only">
-                <Eye size={12} />
-                Read-only
-              </span>
-              {workspaceFocus && busy && (
-                <button className="focus-stop" onClick={() => abort.current?.abort()}>
-                  Stop run
-                </button>
-              )}
-              <button
-                className="icon workspace-focus-button"
-                aria-label={workspaceFocus ? 'Exit workspace focus' : 'Expand workspace'}
-                aria-pressed={workspaceFocus}
-                onClick={() => setWorkspaceFocus(!workspaceFocus)}
-              >
-                {workspaceFocus ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-              </button>
-            </div>
-            <div
-              key={`${workspaceVersion}/${episodeId}`}
-              className="viewport"
-              data-run-id={run?.id ?? ''}
-              data-episode-id={episodeId}
-            >
-              {image ? (
-                <StreamImage
-                  key={`${run?.id ?? 'welcome'}/${episodeId}`}
-                  image={image}
-                  alt={busy ? 'Live agent workspace' : 'Recorded workspace'}
-                />
-              ) : (
-                <div className="frame-unavailable" role="status">
-                  {busy && <LoaderCircle className="busy-spinner" size={22} aria-hidden="true" />}
-                  {busy ? 'Preparing a fresh workspace…' : 'No frame recorded for this step.'}
-                </div>
-              )}
-              {image && run && (
-                <AgentCursor
-                  key={`${run.id}/${episodeId}`}
-                  point={pointer}
-                  viewport={frame?.viewport}
-                  smooth={busy}
-                />
-              )}
-              <StreamBadge
-                live={busy}
-                frame={frame?.episodeId === episodeId ? frame : null}
-                label={
-                  run
-                    ? image
-                      ? 'Recorded workspace'
-                      : 'Frame unavailable'
-                    : 'Reference screenshot'
-                }
-              />
-              {pointer && (
-                <span
-                  className="cursor-disclosure"
-                  title="Positions captured from browser events. Movement between positions is visually smoothed."
-                >
-                  Recorded cursor · smoothed
+            {(run || busy) && (
+              <div className="workspace-top">
+                <span className={`state-dot ${busy ? 'running' : ''}`} />
+                <span role="status">
+                  {busy && !frame && !actions.length
+                    ? 'Starting workspace…'
+                    : connecting
+                      ? 'Loading models…'
+                      : state}
                 </span>
-              )}
+                <span className="workspace-task">
+                  {workspaceFocus && episode
+                    ? `${episode.cell.model.id} · ${busy && episode.inFlight ? 'Choosing the next move' : latestAction ? describeAction(latestAction.action, episode.currentObservation) : state}`
+                    : episode
+                      ? `${episode.cell.model.id} · ${MODES[episode.cell.mode]}`
+                      : ''}
+                </span>
+                {workspaceFocus && busy && (
+                  <button className="focus-stop" onClick={() => abort.current?.abort()}>
+                    Stop run
+                  </button>
+                )}
+                <button
+                  className="icon workspace-focus-button"
+                  aria-label={workspaceFocus ? 'Exit workspace focus' : 'Expand workspace'}
+                  aria-pressed={workspaceFocus}
+                  onClick={() => setWorkspaceFocus(!workspaceFocus)}
+                >
+                  {workspaceFocus ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                </button>
+              </div>
+            )}
+            <div className="stage">
+              <div
+                key={`${workspaceVersion}/${episodeId}`}
+                className="viewport"
+                data-run-id={run?.id ?? ''}
+                data-episode-id={episodeId}
+              >
+                {image ? (
+                  <StreamImage
+                    key={`${run?.id ?? 'welcome'}/${episodeId}`}
+                    image={image}
+                    alt={busy ? 'Live agent workspace' : 'Recorded workspace'}
+                  />
+                ) : (
+                  <div className="frame-unavailable" role="status">
+                    {busy && <LoaderCircle className="busy-spinner" size={22} aria-hidden="true" />}
+                    {busy ? 'Preparing a fresh workspace…' : 'No frame recorded for this step.'}
+                  </div>
+                )}
+                {image && run && (
+                  <AgentCursor
+                    key={`${run.id}/${episodeId}`}
+                    point={pointer}
+                    viewport={frame?.viewport}
+                    smooth={busy}
+                  />
+                )}
+                {run || busy ? (
+                  <StreamBadge
+                    live={busy}
+                    frame={frame?.episodeId === episodeId ? frame : null}
+                    label={image ? 'Recorded workspace' : 'Frame unavailable'}
+                  />
+                ) : (
+                  <button className="watch-replay" onClick={() => setModal('replays')}>
+                    <Play size={14} aria-hidden="true" />
+                    Watch a replay
+                  </button>
+                )}
+                {pointer && (
+                  <span
+                    className="cursor-disclosure"
+                    title="Positions captured from browser events. Movement between positions is visually smoothed."
+                  >
+                    Recorded cursor · smoothed
+                  </span>
+                )}
+              </div>
             </div>
-            {run || busy ? (
+            {(run || busy) && (
               <div className="timeline">
                 <button disabled={busy || !record?.run} onClick={() => openReplay(record)}>
                   <Play size={14} />
@@ -981,15 +816,6 @@ function App() {
                   <ArrowUpRight size={12} />
                 </button>
               </div>
-            ) : (
-              <div className="workspace-ready">
-                <span>
-                  <Radio size={14} /> Live actions and results appear here when you run.
-                </span>
-                <button onClick={() => setModal('replays')}>
-                  <Play size={14} /> Watch a replay
-                </button>
-              </div>
             )}
             {episode && (
               <TaskComparison
@@ -1010,6 +836,36 @@ function App() {
           </section>
           {(run || busy) && (
             <aside className="decision-panel" aria-label="Agent decisions">
+              <div className="thread-message thread-task">
+                <img src={relayMark} width="28" height="28" alt="" />
+                <div>
+                  <h2>{setup?.tasks?.[episode?.cell.task ?? task] ?? 'Task'}</h2>
+                  {episode?.instruction && <p>{episode.instruction}</p>}
+                </div>
+              </div>
+              {run?.episodes.length > 1 && (
+                <div className="episode-bar" role="group" aria-label="Episodes">
+                  {run.episodes.map((e, i) => (
+                    <button
+                      key={e.cell.episodeId}
+                      className={e.cell.episodeId === episodeId ? 'selected' : ''}
+                      aria-pressed={e.cell.episodeId === episodeId}
+                      disabled={busy && e.status === 'queued'}
+                      onClick={() => {
+                        setEpisodeId(e.cell.episodeId);
+                        setSelectedStep(null);
+                        follow.current = false;
+                      }}
+                    >
+                      <span className={episodeOutcome(e).kind === 'passed' ? 'pass-text' : ''}>
+                        {e.evaluation || e.error ? episodeOutcome(e).symbol : i + 1}
+                      </span>
+                      <ModeIcon mode={e.cell.mode} />
+                      {MODES[e.cell.mode]}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="model-heading">
                 <ModelMark id={episode?.cell.model.id ?? model} size={20} />
                 <div>
@@ -1062,49 +918,33 @@ function App() {
                     Probabilities over this offered menu. Not a measured chance of task success.
                   </p>
                 </>
-              ) : actions.length || (!episode?.evaluation && !episode?.error) || busy ? (
+              ) : actions.length ? (
                 <>
                   <div className="section-label">
                     <h3>Actions</h3>
                     <span>{actions.length} recorded</span>
                   </div>
                   <div className="actions">
-                    {actions.length ? (
-                      actions.map((s, i) => (
-                        <button
-                          key={i}
-                          disabled={busy}
-                          className={`action ${s.error ? 'rejected' : ''} ${selectedStep === i ? 'selected' : ''}`}
-                          onClick={() => {
-                            setSelectedStep(i);
-                            follow.current = false;
-                          }}
-                        >
-                          <span className="action-number">{String(i + 1).padStart(2, '0')}</span>
-                          <span>
-                            <b>{s.action?.type ?? 'Rejected action'}</b>
-                            <small>
-                              {s.action?.text ?? s.action?.topic ?? s.error ?? s.action?.ref ?? ' '}
-                            </small>
-                          </span>
-                          <span className="action-time">{elapsed(s.response?.latencyMs)}</span>
-                        </button>
-                      ))
-                    ) : (
-                      <div className="action-placeholder">
-                        <Workflow size={24} />
-                        <p>
-                          {episode?.error
-                            ? 'No decisions returned.'
-                            : 'Decisions will appear here.'}
-                        </p>
+                    {actions.map((s, i) => (
+                      <button
+                        key={i}
+                        disabled={busy}
+                        className={`action ${s.error ? 'rejected' : ''} ${selectedStep === i ? 'selected' : ''}`}
+                        onClick={() => {
+                          setSelectedStep(i);
+                          follow.current = false;
+                        }}
+                      >
+                        <span className="action-number">{i + 1}</span>
                         <span>
-                          {provider === 'typesafe'
-                            ? 'Jev returns a ranked choice, not generated text.'
-                            : 'Exact actions, timing and outcomes.'}
+                          <b>{s.action?.type ?? 'Rejected action'}</b>
+                          <small>
+                            {s.action?.text ?? s.action?.topic ?? s.error ?? s.action?.ref ?? ' '}
+                          </small>
                         </span>
-                      </div>
-                    )}
+                        <span className="action-time">{elapsed(s.response?.latencyMs)}</span>
+                      </button>
+                    ))}
                   </div>
                 </>
               ) : null}
@@ -1135,22 +975,239 @@ function App() {
                     }
                   />
                 ) : (
-                  <span className="quiet-note">
-                    <ShieldCheck size={14} />
-                    Outcome checked independently
+                  <span className="thread-message thread-grader">
+                    <ShieldCheck size={16} aria-hidden="true" />
+                    Hidden grader
                   </span>
+                )}
+                {(run?.config.provider === 'typesafe' || mode === 'api') && (
+                  <p className="quiet-note">
+                    {run?.config.provider === 'typesafe'
+                      ? 'Text observation · candidate policy'
+                      : 'API is not a screenshot-policy benchmark'}
+                  </p>
                 )}
                 <button className="full-width" disabled={!record} onClick={() => setModal('audit')}>
                   Inspect the evidence
                   <ArrowUpRight size={14} />
                 </button>
+                <footer>
+                  <span>
+                    <span className={`state-dot ${catalog.length ? 'connected' : ''}`} />
+                    {catalog.length
+                      ? provider === 'typesafe'
+                        ? 'TypeSafe'
+                        : 'Ramp Router'
+                      : 'No key connected'}
+                  </span>
+                  <span className="numeric">
+                    {run?.budget.requests ?? 0}
+                    <small>calls</small>
+                  </span>
+                  <span className="numeric">
+                    {run?.budget.usageKnown === false
+                      ? 'Unknown'
+                      : (
+                          (run?.budget.inputTokens ?? 0) + (run?.budget.outputTokens ?? 0)
+                        ).toLocaleString()}
+                    <small>tokens</small>
+                  </span>
+                  <span className="numeric">
+                    {money(run?.budget.estimatedUSD ?? 0)}
+                    <small>
+                      {run?.budget.usageKnown === false
+                        ? 'budget allowance · not a charge'
+                        : 'estimated'}
+                    </small>
+                  </span>
+                </footer>
               </div>
             </aside>
           )}
         </main>
       )}
+      {!composerHidden && (
+        <section className="composer" aria-label="Run controls">
+          <div className="sentence">
+            <span className="word">Ask</span>
+            <RelaySelect
+              label="Model"
+              id="relay-model-selector"
+              open={modelMenuOpen}
+              onOpenChange={setModelMenuOpen}
+              disabled={busy || connecting}
+              value={model}
+              onChange={(id) => chooseModel(id)}
+              placeholder={connecting ? 'Loading models…' : 'Choose a model'}
+              placeholderIcon={<ModelMark />}
+              emptyText={
+                access === 'free'
+                  ? 'Free models are temporarily unavailable'
+                  : 'Connect a key to see models'
+              }
+              wide
+              options={catalog.map((m) => ({
+                value: m.id,
+                label: m.id,
+                icon: <ModelMark id={m.id} />,
+                disabled: !m.rates,
+                disabledReason:
+                  m.unavailableReason ?? 'Published pricing unavailable for this exact model ID.',
+              }))}
+            />
+            <span className="word">to</span>
+            <RelaySelect
+              label="Task"
+              disabled={busy}
+              value={task}
+              onChange={(id) => {
+                setTask(id);
+              }}
+              options={Object.entries(setup?.tasks ?? { 'channel-topic': 'Update a topic' }).map(
+                ([id, label]) => ({
+                  value: id,
+                  label,
+                  icon: <TaskIcon task={id} />,
+                  disabled: provider === 'typesafe' && !supportsChoice(id),
+                  disabledReason:
+                    'This workflow needs text composition. Choose a generative model.',
+                }),
+              )}
+            />
+            <span className="word">through</span>
+            <RelaySelect
+              label="Interface"
+              disabled={busy}
+              value={mode}
+              onChange={setMode}
+              options={Object.entries(MODES).map(([id, label]) => ({
+                value: id,
+                label,
+                icon: <ModeIcon mode={id} />,
+                disabled:
+                  (access === 'free' && id === 'pixels') ||
+                  (provider === 'typesafe' && ['pixels', 'api'].includes(id)),
+                disabledReason:
+                  access === 'free'
+                    ? 'Use your own key for pixel runs.'
+                    : 'Jev supports Accessibility and Page JSON.',
+              }))}
+            />
+          </div>
+          <div className="composer-actions">
+            {access !== 'free' && (
+              <>
+                <button
+                  className="icon"
+                  disabled={busy || connecting}
+                  aria-label="Run settings"
+                  title="Run settings"
+                  onClick={() => setModal('settings')}
+                >
+                  <Settings2 size={18} />
+                </button>
+                <button
+                  className="icon"
+                  aria-label="Try models"
+                  title="Try models"
+                  disabled={
+                    busy || connecting || !catalog.some((m) => m.rates) || mode === 'pixels'
+                  }
+                  onClick={() => {
+                    setBatchModels(model ? [model] : []);
+                    setModelSearch('');
+                    setModal('models');
+                  }}
+                >
+                  <Layers size={18} />
+                </button>
+                <button
+                  className="icon"
+                  aria-label="Head to head"
+                  title="Head to head"
+                  disabled={busy || connecting}
+                  onClick={() => setModal('duel')}
+                >
+                  <Swords size={18} />
+                </button>
+              </>
+            )}
+            <div className="access-switch" role="group" aria-label="Model access">
+              {setup?.free?.enabled && (
+                <button
+                  aria-pressed={access === 'free'}
+                  disabled={busy || connecting}
+                  onClick={() => access !== 'free' && connectFree()}
+                  title="Cheap models, no key required"
+                >
+                  <Sparkles size={15} aria-hidden="true" /> Free
+                </button>
+              )}
+              <button
+                aria-pressed={access === 'byok'}
+                aria-description={keyConnectionDescription}
+                aria-busy={access === 'byok' && connecting}
+                title={keyConnectionDescription}
+                disabled={busy || connecting}
+                onClick={() => (access === 'byok' ? setModal('connect') : useOwnKey())}
+              >
+                {access === 'byok' && connecting ? (
+                  <LoaderCircle className="busy-spinner" size={15} aria-hidden="true" />
+                ) : access === 'byok' && catalog.length ? (
+                  <Check className="key-connected" size={15} aria-hidden="true" />
+                ) : (
+                  <KeyRound size={15} aria-hidden="true" />
+                )}
+                Your key
+              </button>
+            </div>
+            <RunButton
+              label="Run"
+              busy={busy}
+              starting={!frame && !actions.length}
+              disabled={
+                !setup ||
+                connecting ||
+                (access === 'free'
+                  ? !model || !rates || freeRemaining === 0
+                  : !!catalog.length && !rates)
+              }
+              onStart={() => start()}
+              onStop={() => abort.current?.abort()}
+            />
+          </div>
+          {(access === 'free' || queue) && (
+            <div className="composer-status">
+              {access === 'free' && (
+                <span
+                  className="free-note"
+                  title="Up to $0.05 per run. $5 shared daily allowance. Limits apply per network and reset at 00:00 UTC. Failed starts also count."
+                >
+                  <Sparkles size={14} aria-hidden="true" />
+                  {freeRemaining === null
+                    ? '3 free runs a day'
+                    : `${freeRemaining} free ${freeRemaining === 1 ? 'run' : 'runs'} left today`}
+                </span>
+              )}
+              {queue && (
+                <span role="status" className="queue-progress">
+                  <progress
+                    aria-label="Completed queue runs"
+                    value={queue.completed}
+                    max={queue.total}
+                  />
+                  <span>
+                    {queue.stopped ? 'Queue paused' : busy ? 'Model queue' : 'Queue finished'} ·{' '}
+                    {queue.completed} / {queue.total}
+                  </span>
+                </span>
+              )}
+            </div>
+          )}
+        </section>
+      )}
       {modal === 'duel' && setup && (
-        <Modal title="1v1 arena" wide close={() => setModal(null)}>
+        <Modal title="Head to head" wide close={() => setModal(null)}>
           <Duel
             setup={setup}
             task={task}
@@ -1190,68 +1247,6 @@ function App() {
         <Modal title="Replay studio" wide close={() => setModal(null)}>
           <ReplayPlayer key={replayRecord.run.id} record={replayRecord} />
         </Modal>
-      )}
-      {run && (
-        <section className="episode-bar" aria-label="Episodes">
-          {run?.episodes.map((e, i) => (
-            <button
-              key={e.cell.episodeId}
-              className={e.cell.episodeId === episodeId ? 'selected' : ''}
-              disabled={busy && e.status === 'queued'}
-              onClick={() => {
-                setEpisodeId(e.cell.episodeId);
-                setSelectedStep(null);
-                follow.current = false;
-              }}
-            >
-              <span className={episodeOutcome(e).kind === 'passed' ? 'pass-text' : ''}>
-                {e.evaluation || e.error
-                  ? episodeOutcome(e).symbol
-                  : String(i + 1).padStart(2, '0')}
-              </span>
-              <ModeIcon mode={e.cell.mode} />
-              {MODES[e.cell.mode]}
-            </button>
-          ))}
-          <div className="nav-spacer" />
-          <span className="quiet-note">
-            {run?.config.provider === 'typesafe'
-              ? 'Text observation · candidate policy'
-              : mode === 'api'
-                ? 'API is not a screenshot-policy benchmark'
-                : ''}
-          </span>
-        </section>
-      )}
-      {(run || busy) && (
-        <footer>
-          <span>
-            <span className={`state-dot ${catalog.length ? 'connected' : ''}`} />
-            {catalog.length
-              ? provider === 'typesafe'
-                ? 'TypeSafe'
-                : 'Ramp Router'
-              : 'No key connected'}
-          </span>
-          <div className="nav-spacer" />
-          <span className="numeric">
-            {run?.budget.requests ?? 0}
-            <small>calls</small>
-          </span>
-          <span className="numeric">
-            {run?.budget.usageKnown === false
-              ? 'Unknown'
-              : ((run?.budget.inputTokens ?? 0) + (run?.budget.outputTokens ?? 0)).toLocaleString()}
-            <small>tokens</small>
-          </span>
-          <span className="numeric">
-            {money(run?.budget.estimatedUSD ?? 0)}
-            <small>
-              {run?.budget.usageKnown === false ? 'budget allowance · not a charge' : 'estimated'}
-            </small>
-          </span>
-          <span className="local-note">History stays in this browser</span>
-        </footer>
       )}
       {modal === 'connect' && (
         <Modal title="Connect your model" close={() => setModal(null)}>
@@ -1380,8 +1375,8 @@ function App() {
             </label>
           </div>
           <p className="hint">
-            Each model gets its own allowance, including in 1v1. Unused allowance is not spent. Stop
-            is always available; an in-flight request may still be billable.
+            Each model gets its own allowance, including in head to head. Unused allowance is not
+            spent. Stop is always available; an in-flight request may still be billable.
           </p>
           <label className="check">
             <input type="checkbox" checked={guide} onChange={(e) => setGuide(e.target.checked)} />
@@ -1502,7 +1497,8 @@ function App() {
                 <button className="history-main" disabled={busy} onClick={() => openRun(s.id)}>
                   <b>{s.run.config.models[0].id}</b>
                   <span>
-                    {s.duel && `1v1 ${s.duel.side === 0 ? 'A' : 'B'} · ${s.duel.id.slice(0, 6)} · `}
+                    {s.duel &&
+                      `Head to head ${s.duel.side === 0 ? 'A' : 'B'} · ${s.duel.id.slice(0, 6)} · `}
                     {s.batch && `Queue ${s.batch.index + 1}/${s.batch.total} · `}
                     {setup?.tasks[s.run.config.tasks[0]]} ·{' '}
                     {new Date(s.capturedAt).toLocaleString()}

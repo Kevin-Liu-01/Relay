@@ -110,8 +110,8 @@ test('catalog-priced models run sequentially with independent budgets, audits, h
     ).toBeChecked();
     await page.screenshot({ path: 'evidence/visual/relay-model-queue.png', fullPage: true });
     await page.getByRole('button', { name: 'Run 2 models', exact: true }).click();
-    await expect(page.locator('.control-bar .run-trigger')).toBeDisabled();
-    await expect(page.locator('.control-bar .run-trigger')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('.composer .run-trigger')).toBeDisabled();
+    await expect(page.locator('.composer .run-trigger')).toHaveAttribute('aria-busy', 'true');
     await expect(page.getByText('Queue finished · 2 / 2', { exact: true })).toBeVisible({
       timeout: 45000,
     });

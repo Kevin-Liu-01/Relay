@@ -99,13 +99,11 @@ test('hosted UI: BYOK, live Jev decisions, audit, replay, remembered connection 
   page.on('pageerror', (e) => errors.push(e.message));
   try {
     await page.goto(url);
-    await expect(page.getByRole('heading', { name: 'Try out Computer Use' })).toBeVisible();
-    await expect(page.locator('.welcome-accent')).toHaveText('Computer Use');
-    await expect(page.locator('.welcome-accent')).toHaveCSS('color', 'rgb(98, 65, 111)');
-    await expect(page.locator('.welcome-accent')).toHaveCSS('white-space', 'nowrap');
-    await expect(page.getByRole('heading', { name: 'Try out Computer Use' })).toHaveCSS(
-      'color',
-      'rgb(40, 38, 44)',
+    const brandHeading = page.getByRole('heading', { level: 1, name: 'Relay' });
+    await expect(brandHeading).toBeVisible();
+    await expect(brandHeading).toHaveCSS('color', 'rgb(29, 24, 34)');
+    await expect(page.getByRole('combobox', { name: 'Task', exact: true })).toHaveText(
+      'Update a topic',
     );
     await expect(page.getByText('SLACK / COMPUTER USE', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Waiting for a decision' })).toHaveCount(0);
@@ -120,24 +118,19 @@ test('hosted UI: BYOK, live Jev decisions, audit, replay, remembered connection 
         .map((face) => face.weight),
     );
     expect(loadedCamberWeights).toEqual(expect.arrayContaining(['400', '700']));
-    await expect(page.getByRole('heading', { name: 'Try out Computer Use' })).toHaveCSS(
-      'font-family',
-      /^"?Relay Camber"?,/,
-    );
+    await expect(brandHeading).toHaveCSS('font-family', /^"?Relay Camber"?,/);
     await expect(page.getByRole('button', { name: 'Your key', exact: true })).toHaveCSS(
       'font-family',
       /^"?Relay Camber"?,/,
     );
-    const headingTracking = await page
-      .getByRole('heading', { name: 'Try out Computer Use' })
-      .evaluate((el) => getComputedStyle(el).letterSpacing);
+    const headingTracking = await brandHeading.evaluate((el) => getComputedStyle(el).letterSpacing);
     expect(parseFloat(headingTracking)).toBeGreaterThan(0);
     await page.screenshot({ path: 'evidence/visual/relay-live.png', fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await expect(page.getByRole('heading', { name: 'Try out Computer Use' })).toBeInViewport();
+    await expect(brandHeading).toBeInViewport();
     await page.screenshot({ path: 'evidence/visual/relay-welcome-mobile.png', fullPage: true });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole('button', { name: 'Your key', exact: true }).click();
@@ -395,8 +388,8 @@ test('1v1: concurrent matched systems, separate history, visible outcome and rep
   const url = `http://127.0.0.1:${server.address().port}`;
   try {
     await page.goto(url);
-    await page.getByRole('button', { name: '1v1', exact: true }).click();
-    const arena = page.getByRole('dialog', { name: '1v1 arena' });
+    await page.getByRole('button', { name: 'Head to head', exact: true }).click();
+    const arena = page.getByRole('dialog', { name: 'Head to head' });
     await page.getByRole('combobox', { name: 'Provider A', exact: true }).click();
     await page.getByRole('option', { name: 'Jev · TypeSafe', exact: true }).click();
     await page.getByLabel('API key A', { exact: true }).fill('arena-fake-a');
@@ -423,11 +416,13 @@ test('1v1: concurrent matched systems, separate history, visible outcome and rep
       'rgb(255, 255, 255)',
     );
     await expect(arena.locator('.model-price').last()).toContainText('$0.15 in · $0.6 out');
-    await page.getByRole('button', { name: 'Start 1v1', exact: true }).click();
+    await page.getByRole('button', { name: 'Start head to head', exact: true }).click();
     await expect(arena.locator('.duel-verdict')).toContainText('A completed the task', {
       timeout: 20000,
     });
-    await expect(arena.getByRole('button', { name: 'Start 1v1', exact: true })).toBeVisible();
+    await expect(
+      arena.getByRole('button', { name: 'Start head to head', exact: true }),
+    ).toBeVisible();
     await expect(arena.getByRole('region', { name: 'Run result' })).toHaveCount(2);
     await page.screenshot({ path: 'evidence/visual/relay-duel.png', fullPage: true });
     const runs = await page.evaluate(async () => {
@@ -457,7 +452,7 @@ test('1v1: concurrent matched systems, separate history, visible outcome and rep
       .click();
     await expect(page.getByRole('dialog', { name: 'Replay studio' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: '1v1', exact: true }).click();
+    await page.getByRole('button', { name: 'Head to head', exact: true }).click();
     for (const side of ['A', 'B']) {
       await page.getByLabel(`API key ${side}`, { exact: true }).fill(`stop-fake-${side}`);
       await page
@@ -468,10 +463,12 @@ test('1v1: concurrent matched systems, separate history, visible outcome and rep
         'gpt-4o-mini',
       );
     }
-    await page.getByRole('button', { name: 'Start 1v1', exact: true }).click();
+    await page.getByRole('button', { name: 'Start head to head', exact: true }).click();
     await page.getByRole('button', { name: 'Stop both', exact: true }).click();
     await expect(arena.locator('.duel-verdict')).toContainText('Inconclusive');
-    await expect(page.getByRole('button', { name: 'Start 1v1', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Start head to head', exact: true }),
+    ).toBeVisible();
   } finally {
     server.closeAllConnections();
     await new Promise((r) => server.close(r));

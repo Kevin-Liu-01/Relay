@@ -16,6 +16,7 @@ async function geometry(page) {
       pageHeight: document.documentElement.scrollHeight,
       shell: box('.live-shell'),
       arena: box('.arena'),
+      composer: box('.composer'),
       stage: box('.viewport'),
     };
   });
@@ -51,8 +52,11 @@ test('idle workspace fills the dynamic viewport across sizes without cropping it
       measurements.push({ width, height, ...g });
       expect(g.overflowX).toBe(false);
       expect(g.shell.height).toBeCloseTo(height, 0);
-      expect(g.arena.bottom).toBeGreaterThanOrEqual(height - 14);
-      expect(g.arena.bottom).toBeLessThanOrEqual(height);
+      // The arena fills the space between the header and the bottom composer.
+      expect(g.composer.bottom).toBeGreaterThanOrEqual(height - 24);
+      expect(g.composer.bottom).toBeLessThanOrEqual(height);
+      expect(g.arena.bottom).toBeLessThanOrEqual(g.composer.top + 1);
+      expect(g.composer.top - g.arena.bottom).toBeLessThanOrEqual(20);
       expect(g.pageHeight).toBeLessThanOrEqual(height + 1);
       expect(g.stage.height).toBeGreaterThan(100);
       await expect(page.locator('.viewport > img')).toHaveCSS('object-fit', 'contain');

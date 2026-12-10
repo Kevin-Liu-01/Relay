@@ -211,7 +211,7 @@ export function Duel({
     }
     if (mode === 'pixels') {
       setErrors([
-        'Choose a text interface for 1v1. Pixel capability must be verified in a solo run.',
+        'Choose a text interface for head to head. Pixel capability must be verified in a solo run.',
         '',
       ]);
       return;
@@ -312,7 +312,7 @@ export function Duel({
           </p>
         </div>
         <RunButton
-          label="Start 1v1"
+          label="Start head to head"
           stopLabel="Stop both"
           icon={Swords}
           busy={busy}

@@ -133,24 +133,10 @@ button.primary:hover {
   align-items: center;
   gap: 3px;
 }
-.wordmark-dot {
-  width: 5px;
-  height: 5px;
-  background: #6b4879;
-  align-self: flex-end;
-  margin-bottom: 7px;
-  border-radius: 50%;
-}
 .wordmark .relay-mark {
   display: block;
   flex-shrink: 0;
   margin-right: 7px;
-}
-.nav-divider {
-  height: 18px;
-  width: 1px;
-  background: #d9d4df;
-  margin: 0 3px;
 }
 .nav-links {
   display: flex;
@@ -162,27 +148,11 @@ button.primary:hover {
 .nav-spacer {
   flex: 1;
 }
-.nav .connect {
-  border: 1px solid #d8d3de;
-  padding: 9px 13px;
-  background: #fcfbfd;
-}
 .count {
   font-size: 10px;
   border-radius: 4px;
   background: #e8e4ec;
   padding: 1px 4px;
-}
-.control-bar {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0 8px;
-}
-.control-bar > .icon {
-  color: #817888;
 }
 .arena {
   display: grid;
@@ -234,14 +204,6 @@ button.primary:hover {
   margin: 0 10px;
   flex: 1;
 }
-.read-only {
-  font-size: 10px;
-  color: #99919f;
-  display: flex;
-  gap: 4px;
-  white-space: nowrap;
-  align-items: center;
-}
 .viewport {
   position: relative;
   flex: 1;
@@ -280,40 +242,11 @@ button.primary:hover {
   padding: 5px 7px;
   color: #766a80;
 }
-.welcome {
-  position: absolute;
-  inset: 0;
-  padding: 48px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-  background: linear-gradient(90deg, #faf9fcfa 0%, #faf9fcec 50%, #faf9fc35 100%);
-}
 .mini-label {
   font-size: 10px;
   letter-spacing: 1.5px;
   color: #86798e;
   font-weight: 700;
-}
-.welcome h1 {
-  font-size: clamp(30px, 3.4vw, 49px);
-  letter-spacing: var(--relay-heading-tracking);
-  margin: 14px 0 6px;
-}
-.welcome-accent {
-  color: var(--purple);
-  white-space: nowrap;
-}
-.welcome p {
-  font-size: 15px;
-  line-height: 1.7;
-  color: #7b7086;
-  margin: 0 0 23px;
-}
-.welcome > div {
-  display: flex;
-  gap: 10px;
 }
 .timeline {
   display: flex;
@@ -346,11 +279,6 @@ button.primary:hover {
   min-height: 0;
   min-width: 0;
 }
-.panel-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
 .latency {
   font-size: 11px;
   color: var(--quiet);
@@ -372,12 +300,6 @@ button.primary:hover {
 .model-heading span {
   font-size: 10px;
   color: var(--quiet);
-}
-.panel-divider {
-  height: 1px;
-  background: var(--line);
-  margin-bottom: 19px;
-  flex-shrink: 0;
 }
 .section-label {
   display: flex;
@@ -629,10 +551,6 @@ footer .numeric {
 footer small {
   font-size: 9px;
   color: #9a8ba5;
-}
-footer .local-note {
-  font-size: 9px;
-  margin-left: 8px;
 }
 .error {
   border: 1px solid #e9cfc8;
@@ -932,17 +850,8 @@ details pre {
   .decision-panel {
     padding: 17px 14px 12px;
   }
-  .control-bar {
-    gap: 6px;
-  }
-  .welcome {
-    padding: 30px;
-  }
   .workspace-top {
     padding: 0 10px;
-  }
-  .read-only {
-    display: none;
   }
   footer {
     gap: 14px;
@@ -966,19 +875,11 @@ details pre {
     font-size: 10px;
     padding: 7px;
   }
-  .nav .connect {
-    padding: 7px;
-  }
   .nav-links > .icon {
     display: none;
   }
   .nav .count {
     display: none;
-  }
-  .control-bar {
-    flex-wrap: wrap;
-    padding: 6px 0 6px;
-    gap: 6px;
   }
   .arena {
     display: flex;
@@ -1002,23 +903,6 @@ details pre {
     font-size: 10px;
     margin: 0 2px;
   }
-  .welcome {
-    padding: 22px;
-    background: #faf9fce8;
-  }
-  .welcome h1 {
-    font-size: 32px;
-  }
-  .welcome p {
-    font-size: 13px;
-  }
-  .welcome > div {
-    gap: 4px;
-  }
-  .welcome button {
-    font-size: 10px;
-    padding: 9px;
-  }
   .decision-panel {
     border-left: 0;
     border-top: 1px solid var(--line);
@@ -1029,9 +913,6 @@ details pre {
   }
   .model-heading {
     padding: 12px 0 15px;
-  }
-  .panel-divider {
-    margin-bottom: 14px;
   }
   .actions {
     min-height: 85px;
@@ -1059,10 +940,6 @@ details pre {
     height: auto;
     min-height: 55px;
     padding: 7px 0;
-  }
-  footer .local-note {
-    width: 100%;
-    margin: 0;
   }
   footer > span:first-child {
     font-size: 9px;

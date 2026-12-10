@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { once } from 'node:events';
 import { createLiveServer } from '../../hosted/local.mjs';
 
-test('compact run header preserves controls, keyboard menus and responsive space', async ({
+test('one-sentence composer keeps every run control reachable, sized and keyboard operable', async ({
   page,
 }) => {
   const server = createLiveServer();
@@ -10,12 +10,9 @@ test('compact run header preserves controls, keyboard menus and responsive space
   await once(server, 'listening');
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}`);
-    await expect(page.getByRole('heading', { name: 'Try out Computer Use' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Relay' })).toBeVisible();
     await expect(
-      page.locator('.nav').getByRole('heading', { name: 'Try out Computer Use' }),
-    ).toBeVisible();
-    await expect(
-      page.locator('.launch-controls').getByRole('group', { name: 'Model access' }),
+      page.locator('.composer').getByRole('group', { name: 'Model access' }),
     ).toBeVisible();
     await expect(page.locator('.connection-status')).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
@@ -31,33 +28,30 @@ test('compact run header preserves controls, keyboard menus and responsive space
         };
         return {
           width: innerWidth,
+          height: innerHeight,
           overflow: document.documentElement.scrollWidth > innerWidth,
           nav: rect('.nav'),
-          intro: rect('.run-intro'),
-          controls: rect('.control-bar'),
+          arena: rect('.arena'),
+          composer: rect('.composer'),
           access: rect('.access-switch'),
           run: rect('.run-actions'),
-          toolbar: rect('.run-toolbar'),
-          arena: rect('.arena'),
         };
       });
       measurements.push(geometry);
       expect(geometry.overflow).toBe(false);
-      expect(geometry.arena.top).toBeLessThanOrEqual(
-        width <= 700 ? 340 : width <= 1100 ? 250 : 160,
-      );
-      expect(geometry.intro.top).toBeGreaterThanOrEqual(geometry.nav.top);
-      expect(geometry.intro.bottom).toBeLessThanOrEqual(geometry.nav.bottom);
-      expect(geometry.controls.top - geometry.nav.bottom).toBeLessThanOrEqual(1);
-      expect(geometry.access.right + 8).toBeLessThanOrEqual(geometry.run.left);
+      // Header, stage and composer stack without overlap; the composer sits at the bottom.
+      expect(geometry.arena.top).toBeGreaterThanOrEqual(geometry.nav.bottom - 1);
+      expect(geometry.composer.top).toBeGreaterThanOrEqual(geometry.arena.bottom - 1);
+      expect(geometry.height - geometry.composer.bottom).toBeLessThanOrEqual(24);
+      expect(geometry.access.right + 4).toBeLessThanOrEqual(geometry.run.left);
       expect(
         Math.abs(
           (geometry.access.top + geometry.access.bottom) / 2 -
             (geometry.run.top + geometry.run.bottom) / 2,
         ),
       ).toBeLessThan(1);
-      expect(geometry.toolbar.top).toBeGreaterThanOrEqual(geometry.controls.bottom);
-      expect(geometry.arena.top - geometry.toolbar.bottom).toBeLessThanOrEqual(8);
+      // One sentence on wide screens.
+      if (width >= 1280) expect(geometry.composer.height).toBeLessThan(80);
       for (const name of ['Task', 'Model', 'Interface']) {
         const control = page.getByRole('combobox', { name, exact: true });
         await expect(control).toBeInViewport();
