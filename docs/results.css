@@ -1,5 +1,8 @@
 /* /results only. Appended after the presentation styles; the deck never loads it.
    One ground, no cards: the 306 trial cells carry the page. */
+:root:has(.results-page) {
+  font-family: 'Relay Sans', system-ui, sans-serif;
+}
 .results-page {
   --ground: #f6f4f1;
   --ink: #1d1822;

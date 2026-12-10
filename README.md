@@ -280,7 +280,7 @@ reliability has not been established. [Current capture limits →](docs/hosting.
 - **Ramp Responses** for bounded model calls, with no hidden retries or fallback models.
 - **TypeSafe Jev** for bounded Choice decisions with exact candidate/probability receipts.
 - **Vercel + Chromium** for short-lived BYOK runs and a continuous spectator feed.
-- **Lucide + theSVG** for UI glyphs and provider/technology marks; self-hosted Camber for Relay's interface, OFL Lato for Slack. See [font rights](THIRD_PARTY_NOTICES.md#camber--relay-interface).
+- **Lucide + theSVG** for UI glyphs and provider/technology marks; self-hosted OFL Katagami Sans for Relay's interface, Camber for the presentation and OFL Lato for Slack. See [font rights](THIRD_PARTY_NOTICES.md#katagami-sans--relay-interface).
 
 Public assets exclude the proprietary icon font and stock portraits used in the
 private reference prototype. Brand marks identify integrations, not endorsement.

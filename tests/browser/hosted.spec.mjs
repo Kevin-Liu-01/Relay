@@ -112,16 +112,16 @@ test('hosted UI: BYOK, live Jev decisions, audit, replay, remembered connection 
     await expect(page.locator('.timeline')).toHaveCount(0);
     await expectRelayBrand(page, request);
     await page.evaluate(() => document.fonts.ready);
-    const loadedCamberWeights = await page.evaluate(() =>
+    const loadedSansWeights = await page.evaluate(() =>
       [...document.fonts]
-        .filter((face) => face.family === 'Relay Camber' && face.status === 'loaded')
+        .filter((face) => face.family === 'Relay Sans' && face.status === 'loaded')
         .map((face) => face.weight),
     );
-    expect(loadedCamberWeights).toEqual(expect.arrayContaining(['400', '700']));
-    await expect(brandHeading).toHaveCSS('font-family', /^"?Relay Camber"?,/);
+    expect(loadedSansWeights).toEqual(['400 700']);
+    await expect(brandHeading).toHaveCSS('font-family', /^"?Relay Sans"?,/);
     await expect(page.getByRole('button', { name: 'Your key', exact: true })).toHaveCSS(
       'font-family',
-      /^"?Relay Camber"?,/,
+      /^"?Relay Sans"?,/,
     );
     const headingTracking = await brandHeading.evaluate((el) => getComputedStyle(el).letterSpacing);
     expect(parseFloat(headingTracking)).toBeGreaterThan(0);

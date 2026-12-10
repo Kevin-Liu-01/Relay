@@ -47,13 +47,13 @@ test('connected Router defaults are actionable; a model run is never labeled as 
     expect(
       await page.evaluate(() =>
         [...document.fonts]
-          .filter((face) => face.family === 'Relay Camber' && face.status === 'loaded')
+          .filter((face) => face.family === 'Relay Sans' && face.status === 'loaded')
           .map((face) => face.weight),
       ),
-    ).toEqual(expect.arrayContaining(['400', '700']));
+    ).toEqual(['400 700']);
     await expect(page.getByRole('button', { name: 'Run', exact: true })).toHaveCSS(
       'font-family',
-      /^"?Relay Camber"?,/,
+      /^"?Relay Sans"?,/,
     );
     await expect(page.locator('.episode-meta .model-mark')).toHaveCount(1);
     await page.getByRole('button', { name: 'Run', exact: true }).click();

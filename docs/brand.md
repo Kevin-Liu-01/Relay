@@ -26,7 +26,7 @@ use sharp 0.35.4. This generator emits both favicons, the touch icon and the log
 without changing the SVG. No external asset download or paid generation is needed.
 
 The presentation embeds the same master, and the README header carries the same
-two-ribbon mark. Camber remains the interface/slide typeface; Slack retains Lato.
+two-ribbon mark. Katagami Sans sets the interface, Camber sets the slides, and Slack retains Lato.
 The fictional workspace portraits have [separate provenance](portraits.md).
 
 Browser checks verify decoded header images, matching favicon/logo URLs, MIME

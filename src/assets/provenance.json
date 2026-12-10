@@ -6,7 +6,7 @@
     "manifest": "portraits/provenance.json",
     "prompts": "../../docs/portraits.md"
   },
-  "note": "Unmodified OFL Lato for Slack and fallback text; user-provided proprietary Camber for Relay chrome. Camber is not OFL or sublicensed. Proprietary Slack icon font and sample photographs from the private prototype are excluded.",
+  "note": "Unmodified OFL Lato for Slack and fallback text; OFL Katagami Sans for Relay chrome; user-provided proprietary Camber for the presentation deck only. Camber is not OFL or sublicensed. Proprietary Slack icon font and sample photographs from the private prototype are excluded.",
   "camber": {
     "source": "User-provided mailroom/src/app/fonts/Camber-*.woff2",
     "foundry": "https://emtype.net/fonts/camber",
@@ -32,11 +32,6 @@
         "file": "fonts/camber-bold.woff2",
         "bytes": 8172,
         "sha256": "4eccc07e661ef458b00e620145e467b733bea8e36003a69f8680399ccb67ef5a"
-      },
-      {
-        "file": "fonts/camber-italic.woff2",
-        "bytes": 8748,
-        "sha256": "cdd63810e9f61192718329ce881bb9ad18e9c701b8023911483c8f347db7a35d"
       }
     ]
   },
@@ -76,5 +71,17 @@
       "bytes": 219628,
       "sha256": "ac813aaf3390292c351c16994f5ff6a7fa02696ca70dd65f8f9e54b92ab5e2e7"
     }
-  ]
+  ],
+  "katagami": {
+    "source": "Kevin-Liu-01/Katagami tag v2.0, fonts/sans/KatagamiSans[wght].ttf",
+    "license": "fonts/katagami-OFL.txt",
+    "sourceNote": "Subset to Latin, Latin-1 and common punctuation; weight axis limited to 400 to 700; converted to woff2 with fontTools.",
+    "assets": [
+      {
+        "file": "fonts/katagami-sans.woff2",
+        "bytes": 26632,
+        "sha256": "c4671386a5cc139f45b6a7551468646c8f6333f4cf9e92aa9ddcc1ed53eb8b7a"
+      }
+    ]
+  }
 }

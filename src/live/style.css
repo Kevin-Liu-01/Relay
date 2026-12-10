@@ -2,10 +2,8 @@
 
 :root {
   font-family:
-    Relay Camber,
-    Relay Lato,
-    Helvetica,
-    Arial,
+    Relay Sans,
+    system-ui,
     sans-serif;
   color: #28262c;
   background: #f5f4f7;
@@ -373,12 +371,6 @@ button.primary:hover {
   font-size: 10px;
   color: var(--quiet);
   align-self: flex-start;
-}
-.probability-note {
-  font-size: 10px;
-  color: #8a818f;
-  line-height: 1.5;
-  margin: 9px 0;
 }
 .action {
   display: flex;

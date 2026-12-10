@@ -49,10 +49,17 @@ Lato's SIL Open Font License is included at `src/assets/fonts/OFL.txt`, sourced 
 
 `src/assets/provenance.json` records sources, sizes and SHA-256 hashes for the retained font files. They are unmodified and served locally. UI and provider icons are bundled from the locked packages, not fetched at runtime.
 
-## Camber — Relay interface
+## Katagami Sans — Relay interface
+
+[Katagami Sans](https://github.com/Kevin-Liu-01/Katagami) 2.0 sets Relay's
+interface. `src/assets/fonts/katagami-sans.woff2` is a Latin subset of
+`KatagamiSans[wght].ttf` with its weight axis limited to 400 to 700. Its SIL
+Open Font License is included at `src/assets/fonts/katagami-OFL.txt`.
+
+## Camber — Relay presentation
 
 [Camber](https://emtype.net/fonts/camber) is by Eduardo Manso / Emtype Foundry.
-The regular, medium, semibold, bold and italic WOFF2 files were supplied from
+The regular, medium, semibold and bold WOFF2 files were supplied from
 Kevin's existing mailroom project, with permission to reuse them and confirmation
 of webfont-license coverage for `relay.kevinliu.studio` on 2026-09-30.
 These proprietary assets are **not covered by Lato's OFL or a code license**;
@@ -61,6 +68,6 @@ inclusion does not grant a sublicense. Obtain your own appropriate
 
 The supplied source labels this asset set a limited-character trial cut. Its
 bytes are preserved rather than presented as a full-character commercial build;
-Lato supplies glyphs absent from the provided Camber files. Relay's operator
-interface uses Camber, while Slack and its replay frame retain Slack-Lato and
+Lato supplies glyphs absent from the provided Camber files. Only the
+presentation deck uses Camber. Slack and its replay frame retain Slack-Lato and
 audit/code blocks retain monospace.

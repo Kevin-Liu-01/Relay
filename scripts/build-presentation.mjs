@@ -116,6 +116,8 @@ const fontStyles = fonts
     return `@font-face { font-family: 'Relay ${family}'; font-style: normal; font-weight: ${weight}; font-display: swap; src: url(data:font/woff2;base64,${data}) format('woff2'); }`;
   })
   .join('\n');
+// /results is set in the interface face, Katagami Sans, and never loads Camber.
+const resultsFontStyle = `@font-face { font-family: 'Relay Sans'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(data:font/woff2;base64,${readFileSync('src/assets/fonts/katagami-sans.woff2').toString('base64')}) format('woff2'); }`;
 const summary = JSON.parse(readFileSync('evidence/campaigns/onsite-2026-10-01/summary.json'));
 const comparisonId = JSON.parse(readFileSync('docs/current-comparison.json')).campaign;
 if (!/^[a-z0-9-]+$/.test(comparisonId)) throw Error('Invalid current campaign ID.');
@@ -474,7 +476,7 @@ const dialog = html.match(/<dialog id="trials-dialog"[\s\S]*?<\/dialog>/)[0];
 const controls = html.match(/<script>[\s\S]*?<\/script>/)[0];
 writeFileSync(
   'docs/results.html',
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · Results and replays</title>${faviconLinks}<link rel="canonical" href="https://relay.kevinliu.studio/results"><style>${values.PRESENTATION_STYLES}\n${readFileSync('docs/results.css', 'utf8')}</style></head><body class="results-page"><header class="results-nav"><a class="results-brand" href="/">${relay}Relay</a><a href="/demo/review.html">Replays</a><a href="/presentation">Presentation</a><a href="/play">Try Slack</a></header><main>${resultSection.replace('class="slide ', 'class="results-panel ').replace(/<header class="masthead">[\s\S]*?<\/header>/, '')}${repeatSection
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · Results and replays</title>${faviconLinks}<link rel="canonical" href="https://relay.kevinliu.studio/results"><style>${resultsFontStyle}\n${readFileSync('docs/presentation.css', 'utf8')}\n${readFileSync('docs/presenter.css', 'utf8')}\n${readFileSync('docs/results.css', 'utf8')}</style></head><body class="results-page"><header class="results-nav"><a class="results-brand" href="/">${relay}Relay</a><a href="/demo/review.html">Replays</a><a href="/presentation">Presentation</a><a href="/play">Try Slack</a></header><main>${resultSection.replace('class="slide ', 'class="results-panel ').replace(/<header class="masthead">[\s\S]*?<\/header>/, '')}${repeatSection
     .replace('class="slide ', 'class="results-panel ')
     .replace(/<header class="masthead">[\s\S]*?<\/header>/, '')
     .replace(

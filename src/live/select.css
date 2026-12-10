@@ -58,10 +58,8 @@
     0 12px 36px -10px #38234430,
     0 3px 8px #3823440d;
   font-family:
-    Relay Camber,
-    Relay Lato,
-    Helvetica,
-    Arial,
+    Relay Sans,
+    system-ui,
     sans-serif;
   font-size: 13px;
   transform-origin: var(--radix-select-content-transform-origin);

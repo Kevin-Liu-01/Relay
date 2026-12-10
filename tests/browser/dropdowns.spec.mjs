@@ -167,7 +167,7 @@ test('custom menus: task icons, pointer, keyboard, typeahead, dismissal and dial
       'aria-selected',
       'true',
     );
-    await expect(menu).toHaveCSS('font-family', /^"?Relay Camber"?,/);
+    await expect(menu).toHaveCSS('font-family', /^"?Relay Sans"?,/);
     await expect(menu).toHaveCSS('opacity', '1');
     await fitsViewport(page, menu);
     await page.screenshot({ path: 'evidence/visual/relay-dropdown-task.png' });

@@ -2,10 +2,8 @@
 
 :root {
   font-family:
-    Relay Camber,
-    Relay Lato,
-    Helvetica,
-    Arial,
+    Relay Sans,
+    system-ui,
     sans-serif;
   color: #242128;
   background: #f5f4f6;
