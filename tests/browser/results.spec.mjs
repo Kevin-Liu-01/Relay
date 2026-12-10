@@ -25,7 +25,7 @@ test('results: homepage access, numeric sorting, all model/task traces and cost 
       .getByRole('button', { name: /History/ })
       .click();
     await page.getByRole('button', { name: 'Replays', exact: true }).click();
-    await expect(page.getByRole('link', { name: /All 306 benchmark replays/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Benchmark results/ })).toHaveAttribute(
       'href',
       '/results',
     );

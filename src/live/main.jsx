@@ -811,6 +811,7 @@ function App() {
                     pointer={playback.pointer}
                     recordedPointer={playback.recordedPointer}
                     smooth={playback.playing}
+                    badge={false}
                   />
                 ) : image ? (
                   <StreamImage
@@ -844,12 +845,14 @@ function App() {
                     Watch a replay
                   </button>
                 )}
-                {pointer && !replaying && (
+                {(replaying || pointer) && (
                   <span
                     className="cursor-disclosure"
-                    title="Positions captured from browser events. Movement between positions is visually smoothed."
+                    title={`${replaying ? `${replayFrame?.fidelity ?? 'No capture'}. Read-only. ` : ''}${!replaying || playback.recordedPointer ? 'Positions captured from browser events. Movement between positions is visually smoothed.' : ''}`.trim()}
                   >
-                    Smoothed cursor
+                    {replaying && !playback.recordedPointer
+                      ? (replayFrame?.fidelity ?? 'No capture')
+                      : 'Smoothed cursor'}
                   </span>
                 )}
                 {(run || busy) && (

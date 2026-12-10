@@ -41,7 +41,7 @@ test('replay readiness resends the latest seek when startup snapshot delivery wa
     const frame = page.frameLocator('iframe[title="Recorded Slack workspace"]');
     await expect(frame.locator('body')).toContainText('Opening Northstar');
     await home.getByRole('slider', { name: 'Playback position' }).fill('17');
-    await expect(home).toContainText('Final workspace');
+    await expect(home.locator('.timeline')).toContainText('18 / 18');
     await frame.locator('body').evaluate(() => window.releaseReplayReceiver());
     await expect(
       frame.getByText('Decision recorded: DESIGN navigation.', { exact: true }),

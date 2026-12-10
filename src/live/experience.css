@@ -494,9 +494,6 @@ dialog:has(.replay-player[data-focus='true']) {
 .replay-library-row > img {
   flex: none;
 }
-a.replay-library-row {
-  margin-top: 22px;
-}
 .replay-library-row > span {
   flex: 1;
   min-width: 0;

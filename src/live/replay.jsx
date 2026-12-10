@@ -13,8 +13,6 @@ import {
   Maximize2,
   Minimize2,
   Clock3,
-  ChartColumn,
-  ArrowUpRight,
 } from 'lucide-react';
 import { ModelMark } from '../lab/model-mark.jsx';
 import { describeAction } from './feedback.jsx';
@@ -73,6 +71,7 @@ export function WorkspaceReplay({
   recordedPointer = false,
   smooth = false,
   title = 'Recorded Slack workspace',
+  badge = true,
 }) {
   const outer = useRef(null),
     iframe = useRef(null);
@@ -161,14 +160,16 @@ export function WorkspaceReplay({
         smooth={smooth && recordedPointer}
         target={!recordedPointer}
       />
-      <span className="replay-safety">
-        <Layers size={12} /> {frame?.fidelity ?? 'No capture'} · read-only
-        {recordedPointer
-          ? ' · recorded cursor, smoothed motion'
-          : point
-            ? ' · target, not cursor'
-            : ''}
-      </span>
+      {badge && (
+        <span className="replay-safety">
+          <Layers size={12} /> {frame?.fidelity ?? 'No capture'} · read-only
+          {recordedPointer
+            ? ' · recorded cursor, smoothed motion'
+            : point
+              ? ' · target, not cursor'
+              : ''}
+        </span>
+      )}
     </div>
   );
 }
@@ -460,14 +461,6 @@ export function ReplayLibrary({ saved, onSaved, onRecording }) {
           loading === d.path,
         ),
       )}
-      <a className="replay-library-row" href="/results" target="_blank" rel="noreferrer">
-        <ChartColumn size={22} aria-hidden="true" />
-        <span>
-          <b>All 306 benchmark replays</b>
-          <small>17 models · 18 tasks</small>
-        </span>
-        <ArrowUpRight size={16} aria-hidden="true" />
-      </a>
     </div>
   );
 }
