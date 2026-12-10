@@ -474,9 +474,9 @@ const dialog = html.match(/<dialog id="trials-dialog"[\s\S]*?<\/dialog>/)[0];
 const controls = html.match(/<script>[\s\S]*?<\/script>/)[0];
 writeFileSync(
   'docs/results.html',
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · Results and replays</title>${faviconLinks}<link rel="canonical" href="https://relay.kevinliu.studio/results"><style>${values.PRESENTATION_STYLES}</style></head><body class="results-page"><header class="results-nav"><a href="/">← Relay</a><a href="/play">Try Slack</a><a href="/presentation">Presentation</a><a href="/presentation#interface-results">96-run study</a><a href="#interface-repeat-results">48-run follow-up</a></header><main>${resultSection.replace('class="slide ', 'class="results-panel ').replace(/<span class="section-number">[\s\S]*?<\/span>/, '')}${repeatSection
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relay · Results and replays</title>${faviconLinks}<link rel="canonical" href="https://relay.kevinliu.studio/results"><style>${values.PRESENTATION_STYLES}\n${readFileSync('docs/results.css', 'utf8')}</style></head><body class="results-page"><header class="results-nav"><a class="results-brand" href="/">${relay}Relay</a><a href="/demo/review.html">Replays</a><a href="/presentation">Presentation</a><a href="/play">Try Slack</a></header><main>${resultSection.replace('class="slide ', 'class="results-panel ').replace(/<header class="masthead">[\s\S]*?<\/header>/, '')}${repeatSection
     .replace('class="slide ', 'class="results-panel ')
-    .replace(/<span class="section-number">[\s\S]*?<\/span>/, '')
+    .replace(/<header class="masthead">[\s\S]*?<\/header>/, '')
     .replace(
       '</section>',
       repeat.details + '</section>',

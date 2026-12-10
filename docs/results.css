@@ -1,0 +1,180 @@
+/* /results only. Appended after the presentation styles; the deck never loads it.
+   One ground, no cards: the 306 trial cells carry the page. */
+.results-page {
+  --ground: #f6f4f1;
+  --ink: #1d1822;
+  --muted: #6d6574;
+  --line: rgb(29 24 34 / 0.08);
+  --plum: #35263f;
+  background: var(--ground);
+  color: var(--ink);
+}
+.results-page .results-nav {
+  max-width: none;
+  margin: 0;
+  padding: 14px 24px;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.results-page .results-nav a {
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.results-page .results-nav a:hover {
+  background: rgb(29 24 34 / 0.05);
+  color: var(--ink);
+}
+.results-page .results-nav .results-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  padding: 6px 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+}
+.results-page .results-nav .results-brand:hover {
+  background: none;
+}
+.results-page .results-brand svg {
+  width: 28px;
+  height: 28px;
+}
+.results-page main {
+  max-width: 1280px;
+  margin: 0 auto 96px;
+  padding: 0 24px;
+}
+.results-page .results-panel {
+  padding: 40px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.results-page .comparison-heading h2,
+.results-page .repeat-study-results h2 {
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.results-page .comparison-status {
+  display: none;
+}
+.results-page .comparison-toolbar > span {
+  font-size: 18px;
+  color: var(--muted);
+}
+.results-page .cost-summary {
+  margin: 28px 0 8px;
+  padding: 0;
+  border: 0;
+}
+.results-page .cost-summary strong {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.results-page .sort-tools {
+  margin: 20px 0 14px;
+  border: 0;
+}
+.results-page .sort-tools > span {
+  display: none;
+}
+.results-page .sort-tools button,
+.results-page .task-filter summary,
+.results-page #open-trials {
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+.results-page .sort-tools button[aria-pressed='true'] {
+  background: var(--plum);
+  color: #fff;
+}
+
+/* The table: each model row shows its 18 trials as cells, each a replay link. */
+.results-page .table-scroll {
+  max-height: none;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.results-page .comparison-table th,
+.results-page .comparison-table td {
+  padding: 14px 12px;
+  border-color: var(--line);
+}
+.results-page .comparison-table thead th,
+.results-page .comparison-table thead th:first-child {
+  background: #fff;
+  color: var(--muted);
+  font-weight: 500;
+}
+.results-page .breadth-slide .trial-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.results-page .breadth-slide .trial-strip {
+  display: inline-flex;
+  gap: 3px;
+  margin: 0;
+}
+.results-page .breadth-slide .trial-cell {
+  width: 9px;
+  height: 24px;
+  border-radius: 3px;
+  transition: transform 120ms ease-out;
+}
+.results-page .breadth-slide .trial-cell:hover,
+.results-page .breadth-slide .trial-cell:focus-visible {
+  transform: scaleY(1.25);
+}
+.results-page .pass-count {
+  font-size: 18px;
+  color: #16794c;
+}
+
+@media (max-width: 760px) {
+  .results-page .results-nav {
+    padding: 10px 12px;
+  }
+  .results-page .results-nav a:not(.results-brand) {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .results-page main {
+    padding: 0 12px;
+  }
+  .results-page .results-panel {
+    padding: 24px 0 0;
+  }
+  .results-page .comparison-heading h2,
+  .results-page .repeat-study-results h2 {
+    font-size: 30px;
+  }
+  .results-page .comparison-toolbar > span {
+    font-size: 15px;
+  }
+  .results-page .breadth-slide .trial-cell {
+    width: 6px;
+    height: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .results-page .breadth-slide .trial-cell {
+    transition: none;
+  }
+}

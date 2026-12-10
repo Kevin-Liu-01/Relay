@@ -465,10 +465,11 @@ function App() {
           <img src={logo} alt="" />
           Relay
         </a>
-        <span>Trial review</span>
-        <a className="review-back" href={`/presentation#${resultAnchor}`}>
-          <ArrowLeft size={15} /> Results
-        </a>
+        <nav aria-label="Main navigation">
+          <a href="/results">Results</a>
+          <a href={`/presentation#${resultAnchor}`}>Presentation</a>
+          <a href="/play">Try Slack</a>
+        </nav>
       </header>
       <main>
         <div className="review-title">
@@ -482,11 +483,10 @@ function App() {
             </h1>
             <p>
               {catalog
-                ? `${catalog.attempted} / ${catalog.planned} recorded · no key needed · no new inference`
+                ? `${catalog.attempted} / ${catalog.planned} recorded`
                 : 'Opening the trial library…'}
             </p>
           </div>
-          <a href="/play">Try Slack yourself ↗</a>
         </div>
         {catalogError && (
           <p role="alert" className="review-notice">
@@ -690,19 +690,16 @@ function App() {
                 </div>
               ) : (
                 <>
+                  <blockquote className="review-instruction">
+                    {record.events.find(({ event }) => event.kind === 'episode_started')?.event
+                      .instruction ?? 'No instruction was recorded.'}
+                  </blockquote>
                   <div className="review-outcome">
                     <OutcomeBadge episode={record.run.episodes[0]} />
                     <span>
                       <ShieldCheck size={14} /> Recording hash checked
                     </span>
                   </div>
-                  <details className="review-instruction">
-                    <summary>Task instruction</summary>
-                    <p>
-                      {record.events.find(({ event }) => event.kind === 'episode_started')?.event
-                        .instruction ?? 'No instruction was recorded.'}
-                    </p>
-                  </details>
                   <Evidence
                     key={`${item.id}/${selection.view}`}
                     record={record}
