@@ -839,7 +839,7 @@ function App() {
               <div className="thread-message thread-task">
                 <img src={relayMark} width="28" height="28" alt="" />
                 <div>
-                  <h2>{setup?.tasks?.[episode?.cell.task ?? task] ?? 'Task'}</h2>
+                  <h2>{setup?.tasks?.[episode?.cell.taskId ?? task] ?? 'Task'}</h2>
                   {episode?.instruction && <p>{episode.instruction}</p>}
                 </div>
               </div>
