@@ -13,6 +13,8 @@ import {
   Maximize2,
   Minimize2,
   Clock3,
+  ChartColumn,
+  ArrowUpRight,
 } from 'lucide-react';
 import { ModelMark } from '../lab/model-mark.jsx';
 import { describeAction } from './feedback.jsx';
@@ -170,32 +172,33 @@ export function WorkspaceReplay({
     </div>
   );
 }
-export function ReplayPlayer({ record }) {
-  const [eid, setEid] = useState(record.run.episodes[0].cell.episodeId),
-    [time, setTime] = useState(0),
-    [playing, setPlaying] = useState(false),
-    [speed, setSpeed] = useState(1),
-    [pacing, setPacing] = useState('paced'),
-    [focus, setFocus] = useState(false);
-  const clock = useRef(0);
-  const frames = useMemo(() => replayFrames(record, eid), [record, eid]);
+// One playback clock for the home viewer and the studio. No model calls.
+export function useReplayPlayback(
+  record,
+  eid,
+  { pacing = 'paced', autoplay = false, session = 0 } = {},
+) {
+  const [time, setTime] = useState(0),
+    [playing, setPlaying] = useState(false);
+  const clock = useRef(0),
+    speedRef = useRef(1);
+  const frames = useMemo(() => (record ? replayFrames(record, eid) : []), [record, eid]);
   const timeline = useMemo(
-    () => playbackTimeline(frames, episodeEvents(record, eid), pacing),
+    () => playbackTimeline(frames, record ? episodeEvents(record, eid) : [], pacing),
     [frames, record, eid, pacing],
   );
   const { index, pointer } = playbackAt(timeline, time);
-  const episode = record.run.episodes.find((e) => e.cell.episodeId === eid);
   useEffect(() => {
     setTime(0);
     clock.current = 0;
-    setPlaying(false);
-  }, [eid, pacing]);
+    setPlaying(autoplay && !!record && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, [record, eid, pacing, autoplay, session]);
   useEffect(() => {
     if (!playing) return;
     let raf,
       last = performance.now();
     const tick = (now) => {
-      clock.current = Math.min(timeline.duration, clock.current + (now - last) * speed);
+      clock.current = Math.min(timeline.duration, clock.current + (now - last) * speedRef.current);
       last = now;
       setTime(clock.current);
       if (clock.current >= timeline.duration) setPlaying(false);
@@ -203,7 +206,7 @@ export function ReplayPlayer({ record }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, speed, timeline]);
+  }, [playing, timeline]);
   useEffect(() => {
     const pause = () => {
       if (document.hidden) setPlaying(false);
@@ -219,13 +222,43 @@ export function ReplayPlayer({ record }) {
       media.removeEventListener('change', reduce);
     };
   }, []);
-  const frame = frames[index];
   const seek = (i) => {
     setPlaying(false);
     const position = timeline.segments[Math.max(0, Math.min(frames.length - 1, i))]?.start ?? 0;
     clock.current = position;
     setTime(position);
   };
+  const toggle = () => {
+    if (!playing && index === frames.length - 1) {
+      clock.current = 0;
+      setTime(0);
+    }
+    setPlaying(!playing);
+  };
+  return {
+    frames,
+    frame: frames[index],
+    index,
+    pointer,
+    time,
+    duration: timeline.duration,
+    recordedPointer: timeline.pointers.length > 0,
+    playing,
+    toggle,
+    seek,
+    pause: () => setPlaying(false),
+    speedRef,
+  };
+}
+export function ReplayPlayer({ record }) {
+  const [eid, setEid] = useState(record.run.episodes[0].cell.episodeId),
+    [speed, setSpeed] = useState(1),
+    [pacing, setPacing] = useState('paced'),
+    [focus, setFocus] = useState(false);
+  const playback = useReplayPlayback(record, eid, { pacing });
+  playback.speedRef.current = speed;
+  const { frames, frame, index, pointer, time, playing, seek } = playback;
+  const episode = record.run.episodes.find((e) => e.cell.episodeId === eid);
   return (
     <div className="replay-player" data-focus={focus}>
       <div className="replay-heading">
@@ -254,7 +287,7 @@ export function ReplayPlayer({ record }) {
         key={`${eid}/${frame?.snapshot ? 'ui' : 'image'}`}
         frame={frame}
         pointer={pointer}
-        recordedPointer={timeline.pointers.length > 0}
+        recordedPointer={playback.recordedPointer}
         smooth={playing}
       />
       <div className="replay-action">
@@ -279,13 +312,7 @@ export function ReplayPlayer({ record }) {
           className="primary"
           aria-label={playing ? 'Pause replay' : 'Play replay'}
           disabled={frames.length < 2}
-          onClick={() => {
-            if (!playing && index === frames.length - 1) {
-              clock.current = 0;
-              setTime(0);
-            }
-            setPlaying(!playing);
-          }}
+          onClick={playback.toggle}
         >
           {playing ? <Pause size={17} /> : <Play size={17} />}
         </button>
@@ -343,7 +370,7 @@ export function ReplayPlayer({ record }) {
               : 'Timing not recorded · 1.5s per capture'}
         </span>
         <span className="numeric">
-          {(time / 1000).toFixed(1)} / {(timeline.duration / 1000).toFixed(1)}s
+          {(time / 1000).toFixed(1)} / {(playback.duration / 1000).toFixed(1)}s
         </span>
       </div>
       <TaskComparison
@@ -389,52 +416,58 @@ export function ReplayLibrary({ saved, onSaved, onRecording }) {
       if (version === loadVersion.current) setLoading(null);
     }
   }
+  const row = (key, icon, title, detail, onClick, busy) => (
+    <button
+      className="replay-library-row"
+      key={key}
+      onClick={onClick}
+      disabled={!!loading}
+      aria-busy={busy}
+    >
+      {icon}
+      <span>
+        <b>{title}</b>
+        <small>{detail}</small>
+      </span>
+      <Play size={16} aria-hidden="true" />
+    </button>
+  );
   return (
     <div className="replay-library">
-      <p>Play actions back in the Slack interface. No key, no new inference.</p>
-      <a className="replay-library-row" href="/results" target="_blank" rel="noreferrer">
-        <Film size={23} />
-        <span>
-          <b>All model and task replays</b>
-          <small>306 attempts · 17 models · 18 tasks · results, costs and full traces</small>
-        </span>
-        <Play size={17} />
-      </a>
       {error && <p role="alert">{error}</p>}
-      <h3>Your recordings</h3>
-      {saved.length ? (
-        saved.map((s) => (
-          <button className="replay-library-row" key={s.id} onClick={() => onSaved(s.id)}>
-            <ModelMark id={s.run.episodes[0]?.cell.model.id} size={23} />
-            <span>
-              <b>{s.run.episodes[0]?.cell.model.id}</b>
-              <small>
-                {s.run.episodes[0]?.cell.taskId} · {new Date(s.capturedAt).toLocaleString()}
-              </small>
-            </span>
-            <Play size={17} />
-          </button>
-        ))
-      ) : (
-        <p className="quiet-note">Your completed runs appear here.</p>
+      {saved.length > 0 && (
+        <>
+          <h3>Your runs</h3>
+          {saved.map((s) =>
+            row(
+              s.id,
+              <ModelMark id={s.run.episodes[0]?.cell.model.id} size={22} />,
+              s.run.episodes[0]?.cell.model.id,
+              `${s.run.episodes[0]?.cell.taskId} · ${new Date(s.capturedAt).toLocaleString()}`,
+              () => onSaved(s.id),
+            ),
+          )}
+        </>
       )}
-      <h3>Example recordings</h3>
-      {demos.map((d) => (
-        <button
-          className="replay-library-row"
-          key={d.path}
-          onClick={() => load(d)}
-          disabled={!!loading}
-          aria-busy={loading === d.path}
-        >
-          <Film size={23} />
-          <span>
-            <b>{d.title}</b>
-            <small>{loading === d.path ? 'Loading recording…' : d.kind}</small>
-          </span>
-          <Play size={17} />
-        </button>
-      ))}
+      <h3>Examples</h3>
+      {demos.map((d) =>
+        row(
+          d.path,
+          <Film size={22} aria-hidden="true" />,
+          d.title,
+          loading === d.path ? 'Loading…' : d.kind,
+          () => load(d),
+          loading === d.path,
+        ),
+      )}
+      <a className="replay-library-row" href="/results" target="_blank" rel="noreferrer">
+        <ChartColumn size={22} aria-hidden="true" />
+        <span>
+          <b>All 306 benchmark replays</b>
+          <small>17 models · 18 tasks</small>
+        </span>
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </a>
     </div>
   );
 }

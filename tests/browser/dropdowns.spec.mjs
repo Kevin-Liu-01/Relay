@@ -320,6 +320,7 @@ test.describe('compact custom menus', () => {
       await expect(task).toHaveText('Edit a message');
       await page.getByRole('button', { name: 'Watch a replay', exact: true }).tap();
       await page.getByRole('button', { name: /Watch a topic update/ }).tap();
+      await page.getByRole('button', { name: 'Studio', exact: true }).tap();
       const speed = page.getByRole('combobox', { name: 'Playback speed', exact: true });
       await speed.tap();
       await fitsViewport(page, page.getByRole('listbox', { name: 'Playback speed' }));

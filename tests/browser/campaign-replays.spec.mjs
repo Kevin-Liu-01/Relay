@@ -37,11 +37,11 @@ test('replay readiness resends the latest seek when startup snapshot delivery wa
     await page.goto(`http://127.0.0.1:${server.address().port}`);
     await page.getByRole('button', { name: 'Watch a replay', exact: true }).click();
     await page.getByRole('button', { name: /GPT-6 Luna · decision record incomplete/ }).click();
-    const dialog = page.getByRole('dialog', { name: 'Replay studio' });
+    const home = page.locator('.viewport-column');
     const frame = page.frameLocator('iframe[title="Recorded Slack workspace"]');
     await expect(frame.locator('body')).toContainText('Opening Northstar');
-    await dialog.getByRole('slider', { name: 'Playback position' }).fill('17');
-    await expect(dialog).toContainText('Final workspace');
+    await home.getByRole('slider', { name: 'Playback position' }).fill('17');
+    await expect(home).toContainText('Final workspace');
     await frame.locator('body').evaluate(() => window.releaseReplayReceiver());
     await expect(
       frame.getByText('Decision recorded: DESIGN navigation.', { exact: true }),
@@ -73,9 +73,9 @@ test('published campaign replays show real pass/failure evidence with no inferen
     await page.goto(`http://127.0.0.1:${server.address().port}`);
     await page.getByRole('button', { name: 'Watch a replay', exact: true }).click();
     await page.getByRole('button', { name: /GPT-6 Luna · thread reply passed/ }).click();
-    const dialog = page.getByRole('dialog', { name: 'Replay studio' });
-    await dialog.getByRole('slider', { name: 'Playback position' }).fill('4');
-    await expect(dialog).toContainText('Task passed');
+    const home = page.locator('.viewport-column');
+    await home.getByRole('slider', { name: 'Playback position' }).fill('4');
+    await expect(home).toContainText('Task passed');
     const frame = page.frameLocator('iframe[title="Recorded Slack workspace"]');
     await expectNorthstarBrand(frame);
     await expect
@@ -95,11 +95,12 @@ test('published campaign replays show real pass/failure evidence with no inferen
     await expect(
       frame.getByText('QA checklist complete. Ready for review.', { exact: true }),
     ).toBeVisible();
-    await page.keyboard.press('Escape');
+    // Closing a library replay returns to the idle home.
+    await page.getByRole('button', { name: 'Close replay' }).click();
     await page.getByRole('button', { name: 'Watch a replay', exact: true }).click();
     await page.getByRole('button', { name: /GPT-6 Luna · decision record incomplete/ }).click();
-    await dialog.getByRole('slider', { name: 'Playback position' }).fill('17');
-    await expect(dialog).toContainText('Task incomplete');
+    await home.getByRole('slider', { name: 'Playback position' }).fill('17');
+    await expect(home).toContainText('Task incomplete');
     await expect(
       frame.getByText('Decision recorded: DESIGN navigation.', { exact: true }),
     ).toBeVisible();

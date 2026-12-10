@@ -30,6 +30,8 @@ import {
   Sparkles,
   ChartColumn,
   MousePointerClick,
+  Pause,
+  PictureInPicture2,
 } from 'lucide-react';
 import Github from '@thesvg/react/github';
 import { ModelMark } from '../lab/model-mark.jsx';
@@ -45,7 +47,7 @@ import './style.css';
 import './experience.css';
 import './shell.css';
 import { ActionSpotlight, OutcomeBadge, ResultCard, describeAction } from './feedback.jsx';
-import { ReplayPlayer, ReplayLibrary } from './replay.jsx';
+import { ReplayPlayer, ReplayLibrary, WorkspaceReplay, useReplayPlayback } from './replay.jsx';
 import { Duel } from './duel.jsx';
 import { RelaySelect } from './select.jsx';
 import { TaskIcon, ModeIcon } from './select-icons.jsx';
@@ -157,6 +159,14 @@ function App() {
     [allOptions, setAllOptions] = useState(false),
     [demo, setDemo] = useState(false);
   const [replayRecord, setReplayRecord] = useState(null);
+  // A replay plays in the home viewer. The studio modal is the detailed second view.
+  const [replaying, setReplaying] = useState(false);
+  const [replaySession, setReplaySession] = useState(0);
+  const replayLoaded = useRef(false);
+  const playback = useReplayPlayback(replaying ? record : null, episodeId, {
+    autoplay: true,
+    session: replaySession,
+  });
   const [batchModels, setBatchModels] = useState([]);
   const [modelSearch, setModelSearch] = useState('');
   const [queue, setQueue] = useState(null);
@@ -185,14 +195,44 @@ function App() {
   }, [workspaceFocus, modal]);
   function openReplay(value) {
     if (abort.current) return;
+    playback.pause();
     setReplayRecord(value);
     setModal('replay-player');
+  }
+  function playAtHome(value) {
+    if (abort.current) return;
+    replayLoaded.current = value !== record || replayLoaded.current;
+    if (value !== record) {
+      setWorkspaceVersion((version) => version + 1);
+      setRecord(value);
+      setFrame(null);
+      setDemo(false);
+      setEpisodeId(
+        value.run.episodes.find((e) => e.status !== 'queued')?.cell.episodeId ?? 'episode-001',
+      );
+    }
+    setSelectedStep(null);
+    follow.current = false;
+    setReplaying(true);
+    setReplaySession((n) => n + 1);
+    setModal(null);
+  }
+  function closeReplay() {
+    setReplaying(false);
+    setSelectedStep(null);
+    // A replay opened from the library leaves; a replay of the current run returns to it.
+    if (replayLoaded.current) {
+      replayLoaded.current = false;
+      setWorkspaceVersion((version) => version + 1);
+      setRecord(null);
+      setEpisodeId('episode-001');
+    }
   }
   async function loadReplay(id) {
     const version = ++navigation.current;
     try {
       const value = await readRun(id);
-      if (version === navigation.current && !abort.current) openReplay(value);
+      if (version === navigation.current && !abort.current) playAtHome(value);
     } catch {
       if (version === navigation.current) setError('Could not load this recording.');
     }
@@ -464,6 +504,8 @@ function App() {
     setEpisodeId('episode-001');
     setSelectedStep(null);
     setReplayRecord(null);
+    setReplaying(false);
+    replayLoaded.current = false;
     setAuditIndex(0);
     setEventFilter('');
     follow.current = true;
@@ -565,6 +607,8 @@ function App() {
       const r = await readRun(id);
       if (version !== navigation.current || abort.current) return;
       setWorkspaceVersion((value) => value + 1);
+      setReplaying(false);
+      replayLoaded.current = false;
       setRecord(r);
       setFrame(null);
       setDemo(false);
@@ -584,17 +628,32 @@ function App() {
     episode = run?.episodes.find((e) => e.cell.episodeId === episodeId),
     events = (record?.events ?? []).filter((e) => e.episodeId === episodeId).map((e) => e.event),
     actions = events.filter((e) => e.kind === 'step'),
-    activeStep = selectedStep == null ? actions.at(-1) : actions[selectedStep];
+    replayFrame = replaying ? playback.frame : null,
+    replayIndex = replayFrame?.step
+      ? actions.findIndex((a) => a.step === replayFrame.step.step)
+      : -1,
+    shownStep = replaying ? (replayIndex < 0 ? null : replayIndex) : selectedStep,
+    activeStep = shownStep == null ? actions.at(-1) : actions[shownStep];
+  function selectStep(i) {
+    if (replaying) {
+      const at = playback.frames.findIndex((f) => f.step?.step === actions[i]?.step);
+      if (at >= 0) playback.seek(at);
+      return;
+    }
+    setSelectedStep(i);
+    follow.current = false;
+  }
   const finalState = !busy
     ? record?.audit?.episodes.find((e) => e.episode.cell.episodeId === episodeId)?.outcome?.state
     : null;
-  const comparisonState =
-    selectedStep == null
+  const comparisonState = replayFrame?.snapshot?.data?.state
+    ? replayFrame.snapshot.data.state
+    : shownStep == null
       ? (finalState ?? events.filter((e) => e.replay?.data?.state).at(-1)?.replay.data.state)
       : events.find((e) => e.kind === 'observation' && e.step === activeStep?.step)?.replay?.data
           ?.state;
   const decision = (
-    selectedStep == null
+    shownStep == null
       ? events.filter((e) => e.kind === 'response').at(-1)?.response
       : activeStep?.response
   )?.decision;
@@ -605,12 +664,12 @@ function App() {
   const stepImage = activeStep?.observation?.imageFile ?? activeStep?.operatorScreenshot;
   const pointerEvent = events.filter((e) => e.kind === 'pointer').at(-1);
   const pointer =
-    selectedStep == null && pointerEvent
+    shownStep == null && pointerEvent
       ? { ...pointerEvent.pointer, sequence: pointerEvent.sequence }
       : null;
   const latestAction = events.filter((e) => e.kind === 'action_started').at(-1);
   const image =
-    selectedStep != null
+    shownStep != null
       ? record?.artifacts[`${episodeId}/${stepImage}`]
       : ((busy && frame?.episodeId === episodeId
           ? frame.image
@@ -618,24 +677,26 @@ function App() {
             (frame?.episodeId === episodeId ? frame.image : null))) ??
         (run || busy ? null : '/demo/workspace.png'));
   const lastResponse =
-    selectedStep == null
+    shownStep == null
       ? events.filter((e) => e.kind === 'response').at(-1)?.response
       : activeStep?.response;
   const filteredEvents = (record?.events ?? []).filter(
     (x) => !eventFilter || JSON.stringify(x).toLowerCase().includes(eventFilter.toLowerCase()),
   );
   const auditEvent = filteredEvents[Math.min(auditIndex, Math.max(0, filteredEvents.length - 1))];
-  const state = busy
-    ? episode?.inFlight
-      ? 'Deciding'
-      : 'Running'
-    : episode && episodeOutcome(episode).kind !== 'pending'
-      ? episodeOutcome(episode).title
-      : run
-        ? run.status
-        : demo
-          ? 'Recorded demo'
-          : 'Ready';
+  const state = replaying
+    ? 'Replay'
+    : busy
+      ? episode?.inFlight
+        ? 'Deciding'
+        : 'Running'
+      : episode && episodeOutcome(episode).kind !== 'pending'
+        ? episodeOutcome(episode).title
+        : run
+          ? run.status
+          : demo
+            ? 'Recorded demo'
+            : 'Ready';
   const comparisonRows = saved.flatMap((s) =>
     s.run.episodes
       .filter((e) => e.status !== 'queued')
@@ -713,11 +774,13 @@ function App() {
                       : state}
                 </span>
                 <span className="workspace-task">
-                  {workspaceFocus && episode
-                    ? `${episode.cell.model.id} · ${busy && episode.inFlight ? 'Choosing the next move' : latestAction ? describeAction(latestAction.action, episode.currentObservation) : state}`
-                    : episode
-                      ? `${episode.cell.model.id} · ${MODES[episode.cell.mode]}`
-                      : ''}
+                  {replaying && episode
+                    ? `${episode.cell.model.id} · ${replayFrame?.step ? describeAction(replayFrame.step.action, replayFrame.step.observation) : playback.index === playback.frames.length - 1 ? episodeOutcome(episode).title : 'Starting workspace'}`
+                    : workspaceFocus && episode
+                      ? `${episode.cell.model.id} · ${busy && episode.inFlight ? 'Choosing the next move' : latestAction ? describeAction(latestAction.action, episode.currentObservation) : state}`
+                      : episode
+                        ? `${episode.cell.model.id} · ${MODES[episode.cell.mode]}`
+                        : ''}
                 </span>
                 {workspaceFocus && busy && (
                   <button className="focus-stop" onClick={() => abort.current?.abort()}>
@@ -741,7 +804,15 @@ function App() {
                 data-run-id={run?.id ?? ''}
                 data-episode-id={episodeId}
               >
-                {image ? (
+                {replaying ? (
+                  <WorkspaceReplay
+                    key={`${episodeId}/${replayFrame?.snapshot ? 'ui' : 'image'}`}
+                    frame={replayFrame}
+                    pointer={playback.pointer}
+                    recordedPointer={playback.recordedPointer}
+                    smooth={playback.playing}
+                  />
+                ) : image ? (
                   <StreamImage
                     key={`${run?.id ?? 'welcome'}/${episodeId}`}
                     image={image}
@@ -753,7 +824,7 @@ function App() {
                     {busy ? 'Preparing a fresh workspace…' : 'No frame recorded for this step.'}
                   </div>
                 )}
-                {image && run && (
+                {image && run && !replaying && (
                   <AgentCursor
                     key={`${run.id}/${episodeId}`}
                     point={pointer}
@@ -761,7 +832,7 @@ function App() {
                     smooth={busy}
                   />
                 )}
-                {run || busy ? (
+                {replaying ? null : run || busy ? (
                   <StreamBadge
                     live={busy}
                     frame={frame?.episodeId === episodeId ? frame : null}
@@ -773,7 +844,7 @@ function App() {
                     Watch a replay
                   </button>
                 )}
-                {pointer && (
+                {pointer && !replaying && (
                   <span
                     className="cursor-disclosure"
                     title="Positions captured from browser events. Movement between positions is visually smoothed."
@@ -781,11 +852,44 @@ function App() {
                     Smoothed cursor
                   </span>
                 )}
+                {(run || busy) && (
+                  <div
+                    className="stage-expand"
+                    aria-hidden="true"
+                    onClick={() => setWorkspaceFocus(!workspaceFocus)}
+                  />
+                )}
               </div>
             </div>
-            {(run || busy) && (
+            {replaying && (
               <div className="timeline">
-                <button disabled={busy || !record?.run} onClick={() => openReplay(record)}>
+                <button disabled={playback.frames.length < 2} onClick={playback.toggle}>
+                  {playback.playing ? <Pause size={14} /> : <Play size={14} />}
+                  {playback.playing ? 'Pause' : 'Play'}
+                </button>
+                <input
+                  type="range"
+                  aria-label="Playback position"
+                  min={0}
+                  max={Math.max(0, playback.frames.length - 1)}
+                  value={playback.index}
+                  onChange={(e) => playback.seek(Number(e.target.value))}
+                />
+                <span className="numeric">
+                  {playback.frames.length ? playback.index + 1 : 0} / {playback.frames.length}
+                </span>
+                <button onClick={() => openReplay(record)}>
+                  <PictureInPicture2 size={14} />
+                  Studio
+                </button>
+                <button className="icon" aria-label="Close replay" onClick={closeReplay}>
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+            {(run || busy) && !replaying && (
+              <div className="timeline">
+                <button disabled={busy || !record?.run} onClick={() => playAtHome(record)}>
                   <Play size={14} />
                   Play replay
                 </button>
@@ -828,13 +932,19 @@ function App() {
                 episodeId={episodeId}
                 state={comparisonState}
                 actualLabel={
-                  selectedStep != null
-                    ? `Before action ${activeStep?.step}`
-                    : finalState
-                      ? 'Final captured state'
-                      : 'Latest captured state'
+                  replayFrame
+                    ? replayFrame.label
+                    : shownStep != null
+                      ? `Before action ${activeStep?.step}`
+                      : finalState
+                        ? 'Final captured state'
+                        : 'Latest captured state'
                 }
-                isFinal={selectedStep == null && !!finalState}
+                isFinal={
+                  replayFrame
+                    ? replayFrame.label === 'Final workspace'
+                    : shownStep == null && !!finalState
+                }
               />
             )}
           </section>
@@ -881,7 +991,7 @@ function App() {
                 <ActionSpotlight
                   events={events}
                   busy={busy}
-                  selected={selectedStep == null ? null : activeStep}
+                  selected={shownStep == null ? null : activeStep}
                   episode={episode}
                 />
               )}
@@ -933,11 +1043,8 @@ function App() {
                       <button
                         key={i}
                         disabled={busy}
-                        className={`action ${s.error ? 'rejected' : ''} ${selectedStep === i ? 'selected' : ''}`}
-                        onClick={() => {
-                          setSelectedStep(i);
-                          follow.current = false;
-                        }}
+                        className={`action ${s.error ? 'rejected' : ''} ${shownStep === i ? 'selected' : ''}`}
+                        onClick={() => selectStep(i)}
                       >
                         <span className="action-number">{i + 1}</span>
                         <span>
@@ -966,7 +1073,7 @@ function App() {
                 {episode?.evaluation || episode?.error ? (
                   <ResultCard
                     episode={episode}
-                    onReplay={!busy ? () => openReplay(record) : undefined}
+                    onReplay={!busy ? () => playAtHome(record) : undefined}
                     onChooseModel={
                       !busy
                         ? () => {
@@ -1233,7 +1340,7 @@ function App() {
       {modal === 'replays' && (
         <Modal title="Replays" wide close={() => setModal(null)}>
           <LibraryTabs view={modal} onChange={setModal} />
-          <ReplayLibrary saved={saved} onRecording={openReplay} onSaved={loadReplay} />
+          <ReplayLibrary saved={saved} onRecording={playAtHome} onSaved={loadReplay} />
         </Modal>
       )}
       {modal === 'replay-player' && replayRecord && (

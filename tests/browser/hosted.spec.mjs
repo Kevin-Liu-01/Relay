@@ -203,6 +203,16 @@ test('hosted UI: BYOK, live Jev decisions, audit, replay, remembered connection 
     await expect(page.locator('.decision-panel')).toBeVisible();
     // New captures are observer-only, and restore actual application state in an inert frame.
     await page.getByRole('button', { name: 'Play the run', exact: false }).click();
+    // The replay plays in the home viewer. A click on the frame expands it.
+    await expect(page.getByRole('slider', { name: 'Playback position' })).toBeVisible();
+    await expect(
+      page.frameLocator('.viewport iframe[title="Recorded Slack workspace"]').locator('#root'),
+    ).toHaveAttribute('inert', '');
+    await page.locator('.stage-expand').click();
+    await expect(page.locator('.live-shell')).toHaveClass(/workspace-focus/);
+    await page.locator('.stage-expand').click();
+    await expect(page.locator('.live-shell')).not.toHaveClass(/workspace-focus/);
+    await page.getByRole('button', { name: 'Studio', exact: true }).click();
     const replay = page.getByRole('dialog', { name: 'Replay studio' });
     const workspace = page.frameLocator('iframe[title="Recorded Slack workspace"]');
     await expect(workspace.locator('#root')).toHaveAttribute('inert', '');
@@ -224,6 +234,8 @@ test('hosted UI: BYOK, live Jev decisions, audit, replay, remembered connection 
     await page.getByLabel('Playback position').fill('4');
     await expect(replay).toContainText('Task passed');
     await page.keyboard.press('Escape');
+    // Closing a replay of the current run returns to that run.
+    await page.getByRole('button', { name: 'Close replay' }).click();
     await page.getByRole('button', { name: 'Audit', exact: true }).click();
     await expect(page.getByRole('dialog')).toContainText('verified');
     await page.getByLabel('Search audit events').fill('"kind":"input"');
@@ -327,6 +339,9 @@ test('no-key replay: real UI, play/pause/seek, no run requests, legacy fallback 
     await page.goto(url);
     await page.getByRole('button', { name: 'Watch a replay', exact: true }).click();
     await page.getByRole('button', { name: /Watch a topic update/ }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('.workspace-top')).toContainText('Replay');
+    await page.getByRole('button', { name: 'Studio', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Replay studio' });
     await expect(dialog).toContainText('Reference script · not model inference');
     await page.getByRole('button', { name: 'Next action', exact: true }).click();
@@ -368,6 +383,7 @@ test('no-key replay: real UI, play/pause/seek, no run requests, legacy fallback 
       .click();
     await page.getByRole('button', { name: 'Replays', exact: true }).click();
     await page.getByRole('button', { name: /GPT-4o mini · an incomplete browser run/ }).click();
+    await page.getByRole('button', { name: 'Studio', exact: true }).click();
     await expect(dialog).toContainText('UI position not recorded');
     await page.getByRole('button', { name: 'Next action', exact: true }).click();
     await expect(dialog).toContainText('Legacy screenshot');

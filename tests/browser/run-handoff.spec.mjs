@@ -118,6 +118,8 @@ test('a dismissed replay load cannot reopen over the next running workspace', as
     );
     await expect(page.getByRole('dialog', { name: 'Replay studio' })).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'Live Slack workspace' })).toBeVisible();
+    await expect(page.locator('.viewport')).not.toHaveAttribute('data-run-id', 'old-replay');
+    await expect(page.getByRole('button', { name: 'Close replay' })).toHaveCount(0);
     await finish(0);
   });
 });
