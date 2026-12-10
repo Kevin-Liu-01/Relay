@@ -1,13 +1,12 @@
 # Relay mark
 
-Relay's **handoff mark** is an R built from one 8-unit stroke on a 64-unit
-tile with a 4-unit grid. The ivory stem and bowl are the task. The lilac leg
-is the model's move, and it starts exactly where the bowl ends: the color change
-at that join is the handoff. Ivory (`#fff7eb`) and lilac (`#c7a6e8`) sit on a
-deep plum (`#35263f`) tile with a 16-unit radius. The bowl is a 12-unit arc
-around a 4-unit counter, and the leg's perpendicular weight matches the stem.
-Flat shapes stay legible at 16px in light and dark browser chrome. This
-original vector replaced the two-ribbon mark on 2026-12-10.
+Relay's **handoff mark** is a pair of opposing hooked ribbons. Their diagonal
+cuts leave a clear transfer point at the center: one action passed to the next.
+The two ribbons are one shape turned 180 degrees, drawn on a 4-unit grid with a
+12-unit stroke, a 12-unit outer radius and 45-degree cuts around a square center.
+Ivory (`#fff7eb`) and lilac (`#c7a6e8`) sit on a deep plum (`#35263f`) tile
+with a 16-unit radius. Broad, flat shapes remain recognizable at 16px and in
+light/dark browser chrome, without fine lines or gradients.
 
 - Editable master: [`relay-mark.svg`](../src/assets/relay-mark.svg), 64×64.
 - Browser fallback: [`relay-favicon.ico`](../src/assets/relay-favicon.ico), 16×16 and 32×32.
@@ -28,7 +27,7 @@ use sharp 0.35.4. This generator emits both favicons, the touch icon and the log
 without changing the SVG. No external asset download or paid generation is needed.
 
 The presentation embeds the same master, and the README header carries the same
-handoff mark. Katagami Sans sets the interface, Camber sets the slides, and Slack retains Lato.
+two-ribbon mark. Katagami Sans sets the interface, Camber sets the slides, and Slack retains Lato.
 The fictional workspace portraits have [separate provenance](portraits.md).
 
 Browser checks verify decoded header images, matching favicon/logo URLs, MIME
