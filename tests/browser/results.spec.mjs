@@ -16,9 +16,10 @@ test('results: homepage access, numeric sorting, all model/task traces and cost 
   page.on('pageerror', (e) => errors.push(e.message));
   try {
     await page.goto(base);
-    await expect(
-      page.getByRole('link', { name: 'Results', exact: true }),
-    ).toHaveAttribute('href', '/results');
+    await expect(page.getByRole('link', { name: 'Results', exact: true })).toHaveAttribute(
+      'href',
+      '/results',
+    );
     await page
       .locator('.nav')
       .getByRole('button', { name: /History/ })

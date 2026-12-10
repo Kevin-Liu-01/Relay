@@ -77,7 +77,9 @@ test('saved provider keys restore, prefill 1v1, forget independently and support
     await expect(page.getByRole('combobox', { name: 'Model B', exact: true })).toHaveText(
       'gpt-4o-mini',
     );
-    await expect(page.getByRole('button', { name: 'Start head to head', exact: true })).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Start head to head', exact: true }),
+    ).toBeEnabled();
     await page.getByRole('button', { name: 'Forget key A', exact: true }).click();
     await expect(page.getByLabel('API key A', { exact: true })).toHaveValue('');
     expect((await stored(page)).keys).toEqual({ ramp: 'fake-remembered-ramp', typesafe: '' });

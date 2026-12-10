@@ -78,7 +78,9 @@ test('key entry is debounced; automatic prices and a shared connection make both
       await expect(page.getByRole('combobox', { name: `Model ${side}`, exact: true })).toHaveText(
         'deepseek-v4-flash',
       );
-    await expect(page.getByRole('button', { name: 'Start head to head', exact: true })).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Start head to head', exact: true }),
+    ).toBeEnabled();
     expect(calls).toHaveLength(1);
     await page.screenshot({ path: 'evidence/visual/relay-one-click-arena.png', fullPage: true });
   });
@@ -101,7 +103,10 @@ for (const arena of [false, true])
           page.getByRole('button', { name: 'Your key', exact: true }),
         ).toHaveAccessibleDescription('Connected. Open key settings.');
         if (arena) await page.getByRole('button', { name: 'Head to head', exact: true }).click();
-        const button = page.getByRole('button', { name: arena ? 'Start head to head' : 'Run', exact: true });
+        const button = page.getByRole('button', {
+          name: arena ? 'Start head to head' : 'Run',
+          exact: true,
+        });
         const box = await button.boundingBox();
         // Two actual pointer clicks at the same point must neither duplicate nor cancel.
         await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
