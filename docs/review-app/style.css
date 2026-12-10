@@ -45,6 +45,11 @@
   max-width: 1440px;
   margin: auto;
   padding: 16px 24px 48px;
+  /* The footer starts below the fold, so the trial and its recording load
+     in above it without moving it. */
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 .review-title {
   display: flex;
@@ -427,7 +432,8 @@
   padding: 0 16px;
 }
 .trial-review footer {
-  margin: 24px 0 0;
+  margin: auto 0 0;
+  padding-top: 24px;
   text-align: center;
   color: var(--quiet);
   font-size: 12px;

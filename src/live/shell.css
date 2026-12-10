@@ -544,8 +544,15 @@ button.primary.run-trigger:hover:not(:disabled) {
   .access-switch button {
     white-space: nowrap;
   }
+  /* A phone keeps only the controls that can act right now, so a run's
+     Stop and status fit one row. */
+  .composer-actions > .icon:disabled,
+  .access-switch button:disabled:not([aria-pressed='true']) {
+    display: none;
+  }
   .run-actions {
     flex: 1;
+    min-width: 0;
   }
   .run-trigger {
     flex: 1;
@@ -611,4 +618,31 @@ button.primary.run-trigger:hover:not(:disabled) {
 .result-card .result-metrics b {
   color: var(--ink);
   font-weight: 500;
+}
+
+/* The free count keeps one width, so the switch never resizes. */
+.free-count {
+  min-width: 1.2em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* During a run the frame keeps its full 16:10 size and the column scrolls
+   to the comparison below it. */
+@media (min-width: 701px) {
+  .live-shell.workspace-expanded:not(.workspace-focus) .viewport-column {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+  }
+  .live-shell.workspace-expanded:not(.workspace-focus) .stage {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 1.6;
+    max-height: calc(100% - 92px);
+  }
+  .live-shell.workspace-expanded:not(.workspace-focus) .viewport-column > .task-comparison {
+    flex: none;
+    max-height: none;
+  }
 }

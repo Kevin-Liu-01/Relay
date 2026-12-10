@@ -105,7 +105,10 @@ test('free is ready without a key; one click runs once, keeps evidence, and BYOK
     expect(requests.filter((r) => r.task)).toEqual([
       { access: 'free', model: 'gpt-6-luna', task: 'channel-topic', interface: 'a11y' },
     ]);
-    await expect(page.getByText('2 free runs left today', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Free', exact: true })).toHaveAttribute(
+      'aria-description',
+      /^2 free runs left today/,
+    );
     await page
       .locator('.nav')
       .getByRole('button', { name: /History/ })

@@ -641,6 +641,10 @@ function App() {
       .filter((e) => e.status !== 'queued')
       .map((e) => ({ s, e, outcome: episodeOutcome(e) })),
   );
+  const freeLeft = freeRemaining ?? setup?.free?.visitorRuns ?? 3;
+  const freeNote = setup?.free?.enabled
+    ? `${freeLeft} free ${freeLeft === 1 ? 'run' : 'runs'} left today. Up to $0.05 per run, reset at 00:00 UTC.`
+    : 'Free runs are off on this server.';
   const keyConnectionDescription =
     access !== 'byok'
       ? 'Use your own provider key.'
@@ -1095,54 +1099,58 @@ function App() {
             />
           </div>
           <div className="composer-actions">
-            {access !== 'free' && (
-              <>
-                <button
-                  className="icon"
-                  disabled={busy || connecting}
-                  aria-label="Run settings"
-                  title="Run settings"
-                  onClick={() => setModal('settings')}
-                >
-                  <Settings2 size={18} />
-                </button>
-                <button
-                  className="icon"
-                  aria-label="Try models"
-                  title="Try models"
-                  disabled={
-                    busy || connecting || !catalog.some((m) => m.rates) || mode === 'pixels'
-                  }
-                  onClick={() => {
-                    setBatchModels(model ? [model] : []);
-                    setModelSearch('');
-                    setModal('models');
-                  }}
-                >
-                  <Layers size={18} />
-                </button>
-                <button
-                  className="icon"
-                  aria-label="Head to head"
-                  title="Head to head"
-                  disabled={busy || connecting}
-                  onClick={() => setModal('duel')}
-                >
-                  <Swords size={18} />
-                </button>
-              </>
-            )}
+            <>
+              <button
+                className="icon"
+                disabled={busy || connecting || access === 'free'}
+                aria-label="Run settings"
+                title="Run settings"
+                onClick={() => setModal('settings')}
+              >
+                <Settings2 size={18} />
+              </button>
+              <button
+                className="icon"
+                aria-label="Try models"
+                title="Try models"
+                disabled={
+                  busy ||
+                  connecting ||
+                  access === 'free' ||
+                  !catalog.some((m) => m.rates) ||
+                  mode === 'pixels'
+                }
+                onClick={() => {
+                  setBatchModels(model ? [model] : []);
+                  setModelSearch('');
+                  setModal('models');
+                }}
+              >
+                <Layers size={18} />
+              </button>
+              <button
+                className="icon"
+                aria-label="Head to head"
+                title="Head to head"
+                disabled={busy || connecting || access === 'free'}
+                onClick={() => setModal('duel')}
+              >
+                <Swords size={18} />
+              </button>
+            </>
             <div className="access-switch" role="group" aria-label="Model access">
-              {setup?.free?.enabled && (
-                <button
-                  aria-pressed={access === 'free'}
-                  disabled={busy || connecting}
-                  onClick={() => access !== 'free' && connectFree()}
-                  title="Cheap models, no key required"
-                >
-                  <Sparkles size={15} aria-hidden="true" /> Free
-                </button>
-              )}
+              <button
+                aria-pressed={access === 'free'}
+                aria-description={freeNote}
+                disabled={busy || connecting || !setup?.free?.enabled}
+                onClick={() => access !== 'free' && connectFree()}
+                title={freeNote}
+              >
+                <Sparkles size={15} aria-hidden="true" /> Free
+                <span className="free-count" aria-hidden="true">
+                  {setup?.free?.enabled ? freeLeft : ''}
+                </span>
+              </button>
               <button
                 aria-pressed={access === 'byok'}
                 aria-description={keyConnectionDescription}
@@ -1176,19 +1184,8 @@ function App() {
               onStop={() => abort.current?.abort()}
             />
           </div>
-          {(access === 'free' || queue) && (
+          {queue && (
             <div className="composer-status">
-              {access === 'free' && (
-                <span
-                  className="free-note"
-                  title="Up to $0.05 per run. $5 shared daily allowance. Limits apply per network and reset at 00:00 UTC. Failed starts also count."
-                >
-                  <Sparkles size={14} aria-hidden="true" />
-                  {freeRemaining === null
-                    ? '3 free runs a day'
-                    : `${freeRemaining} free ${freeRemaining === 1 ? 'run' : 'runs'} left today`}
-                </span>
-              )}
               {queue && (
                 <span role="status" className="queue-progress">
                   <progress
