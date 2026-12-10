@@ -4,7 +4,7 @@
   "height": 630,
   "templateSha256": "0c0c3992198ce8e986c4cb2dd9fc7ad3c74bc6c08c654b3005b40cdcc4dbfb3b",
   "assets": {
-    "src/assets/relay-mark.svg": "eb992f9321b9ff3661037bd173bafd52da9e3860630ad961076c68fd249f80e5",
+    "src/assets/relay-mark.svg": "b8bda68402738bb96097bb701ef8f7cd7bdad2ee065f623b503e4184a7b610fa",
     "src/assets/northstar-mark.svg": "f99bb5825c21d301a454f30d6d26b055057dc6ee6f9e7bd4e4e21e91fd2257de",
     "src/assets/portraits/alex.webp": "b321f39365e0143f35b12f115572ea98c5ecc75333a593aa0012ac5da893a2ae",
     "src/assets/portraits/maya.webp": "b30dc0133d8eaa9dc2c51ddc9eff716ca78aa8bf564d587734935049c9c06cf3",
@@ -15,8 +15,8 @@
     "src/assets/fonts/slack-lato-bold.woff2": "6e21fb5102f293831847e25d704a659740b7ff29bd444053dbb3fa81643e9db3"
   },
   "exports": {
-    "docs/architecture.svg": "df87eef29eaa17061ff9ddbc23286a506b6ad92420e2cb34c6cbaff0ab5f487d",
-    "docs/relay-social.png": "25f39384e054374b5b6b84d3e573f9cb675c19b3c81a83112ca28beb8712df4b",
-    "docs/relay-social@2x.png": "e2d76cf817db3ca4ada5d1500ebdfcb7c1ef2cb27302770c1fd8e24ff79c36e1"
+    "docs/architecture.svg": "05ce7b5e61e177fdf4b5bdee70e6e8a493123901f484d087c45f60f265be12e3",
+    "docs/relay-social.png": "e9c474ae8f089078de635ac8a3c303cbb9b665bff557527c7c8236028916089e",
+    "docs/relay-social@2x.png": "d29eeaab4d6134c60e7029477b255b67f22ebfb153deef0d2b7ae0a836ad7fb0"
   }
 }
