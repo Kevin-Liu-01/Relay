@@ -189,9 +189,13 @@ test('presentation: twenty readable technical slides, evidence-backed counts and
   await expect(page.locator('[data-title="My approach"]')).toContainText(
     'saved changes I could verify',
   );
-  await expect(page.locator('[data-title="My approach"] .sources a')).toHaveAttribute(
+  const approachSources = page.locator('[data-title="My approach"] .sources');
+  await expect(
+    approachSources.getByRole('link', { name: 'Research and build decisions' }),
+  ).toHaveAttribute('href', 'https://github.com/Kevin-Liu-01/Relay/blob/main/docs/research.md');
+  await expect(approachSources.getByRole('link', { name: 'Kevin Liu' })).toHaveAttribute(
     'href',
-    'https://github.com/Kevin-Liu-01/Relay/blob/main/docs/research.md',
+    'https://www.kevinliu.studio',
   );
   await expect(page.locator('[data-title="My approach"]')).not.toContainText(
     'The assignment asked',
