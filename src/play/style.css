@@ -16,12 +16,11 @@
   align-items: center;
   gap: 14px;
   padding: 0 16px;
-  background: #f7f6f9;
-  color: #5c5362;
+  background: #f6f4f1;
+  color: #6d6574;
   font:
     13px 'Relay Camber',
     sans-serif;
-  border-bottom: 1px solid #dedbe2;
 }
 .play-bar a,
 .play-bar button {
@@ -34,7 +33,7 @@
 }
 .play-bar a {
   font-weight: 600;
-  color: #302735;
+  color: #1d1822;
 }
 .play-bar span {
   min-width: 0;

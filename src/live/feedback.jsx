@@ -106,6 +106,9 @@ export function ActionSpotlight({ events = [], busy = false, selected, episode }
     </section>
   );
 }
+// Grader check ids read as plain sentences: topic_correct → Topic correct.
+const checkLabel = (name = '') =>
+  name.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 export function ResultCard({ episode, onReplay, onChooseModel }) {
   if (!episode?.evaluation && !episode?.error) return null;
   const outcome = episodeOutcome(episode);
@@ -123,8 +126,8 @@ export function ResultCard({ episode, onReplay, onChooseModel }) {
           {pass ? <CircleCheck size={24} /> : <AlertTriangle size={24} />}
         </span>
         <div>
-          <span className="mini-label">{blocked ? 'RUN BLOCKED' : 'WORKSPACE CHECKED'}</span>
           <h3>{outcome.title}</h3>
+          <span className="mini-label">{blocked ? 'Run blocked' : 'Workspace checked'}</span>
         </div>
       </div>
       {outcome.changeModel && onChooseModel && (
@@ -132,12 +135,7 @@ export function ResultCard({ episode, onReplay, onChooseModel }) {
           Choose another model
         </button>
       )}
-      <p>
-        {episode.error ??
-          (pass
-            ? 'The requested change is in the right place.'
-            : 'The final workspace did not meet the task contract.')}
-      </p>
+      {!pass && <p>{episode.error ?? 'The final workspace did not meet the task contract.'}</p>}
       {blocked && (
         <p className="hint">
           {episode.steps
@@ -162,26 +160,23 @@ export function ResultCard({ episode, onReplay, onChooseModel }) {
           cost
         </span>
       </div>
-      {Object.keys(checks).length > 0 && (
+      {Array.isArray(checks) && checks.length > 0 && (
+        <ul
+          className="outcome-checks"
+          aria-label={blocked ? 'Workspace snapshot checks' : 'Outcome checks'}
+        >
+          {checks.map((c, i) => (
+            <li key={i} className={c.passed ? 'passed' : 'failed'}>
+              {c.passed ? <Check size={13} /> : <AlertTriangle size={13} />}
+              <span>{checkLabel(c.name)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!Array.isArray(checks) && Object.keys(checks).length > 0 && (
         <details>
-          <summary>
-            {blocked ? 'Workspace snapshot checks' : 'Outcome checks'}
-            {Array.isArray(checks)
-              ? ` · ${checks.filter((c) => c.passed).length}/${checks.length} passed`
-              : ''}
-          </summary>
-          {Array.isArray(checks) ? (
-            <ul className="outcome-checks">
-              {checks.map((c, i) => (
-                <li key={i}>
-                  {c.passed ? <Check size={13} /> : <AlertTriangle size={13} />}
-                  <span>{c.name}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <pre>{JSON.stringify(checks, null, 2)}</pre>
-          )}
+          <summary>{blocked ? 'Workspace snapshot checks' : 'Outcome checks'}</summary>
+          <pre>{JSON.stringify(checks, null, 2)}</pre>
         </details>
       )}
       {blocked && episode.usageKnown === false && (

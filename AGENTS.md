@@ -88,13 +88,17 @@ Preserve the newer 20-slide story and verified tables when changing the style.
 
 ## Viewport layout
 
-The homepage shell owns `100dvh`; its header and controls do not shrink. The
-arena fills the remaining height. Do not restore fixed idle-height caps or
-automatic active-page height. Keep captured frames contained, not cropped or
-stretched. Desktop evidence panels scroll independently. Phone content scrolls
-inside the arena, with a minimum readable frame height. Very short screens may
-scroll the page to keep controls reachable. The regression contract is
-`tests/browser/viewport-layout.spec.mjs`.
+The homepage shell owns `100dvh` in three rows: the header, the arena and the
+one-sentence composer (Ask [model] to [task] through [interface], then Run) at
+the bottom. None of them shrinks; the arena fills the space between header and
+composer. The workspace frame sizes itself with container queries to the
+largest 16:10 box that fits, so captured frames stay contained, never cropped
+or stretched, and the agent cursor maps 1:1. Do not restore a header tagline,
+a second toolbar or fixed idle-height caps. Desktop evidence panels scroll
+independently. Phone content scrolls inside the arena, with a minimum readable
+frame height, and the composer stays at the bottom. Very short screens may
+scroll the page to keep controls reachable. The regression contracts are
+`tests/browser/viewport-layout.spec.mjs` and `tests/browser/header-layout.spec.mjs`.
 
 ## Expected-result comparison
 
@@ -116,15 +120,19 @@ cheap exact-ID allowlist without review. BYOK is a separate path and never falls
 back to the shared credential. Default deployments keep free access disabled
 until the operator provisions and verifies its non-evicting quota store.
 
-Homepage navigation now groups public Results & replays and browser-local History.
-History contains comparison and replay tabs. Queues/1v1 live with BYOK run controls.
-The empty welcome overlay, idle decision panel, timeline and redundant footer are
-removed; live/replay evidence behavior and the frozen 306 outcomes are unchanged.
+Homepage navigation is Results, Try Slack, browser-local History and GitHub.
+History contains comparison and replay tabs; the idle frame offers Watch a replay.
+Try models and Head to head sit beside Run as icons and appear only with BYOK; the
+Free switch appears only while the free tier is enabled. Once a run exists, the side
+panel reads as a thread: task text, the model's actions, then the grader's verdict
+and the usage footer. Live/replay evidence behavior and the frozen 306 outcomes are
+unchanged.
 
 ## Results page and costs
 
 The new `/results` observer page shares slide 9's
-table, filters and controller; homepage Results and Replays link to it. Model
+table, filters and controller; `docs/results.css` styles it alone (the deck never
+loads it), and its rows show the 18 trial cells as replay links; homepage Results and Replays link to it. Model
 names open task-level trace/replay lists. `scripts/lib/report-accounting.mjs`
 derives costs from episode-scoped requests and accepted receipts, never run-wide
 budgets. The presentation builder checks record hashes and reconciles the derived

@@ -101,8 +101,8 @@ test('Router 403 is blocked, not task failure or verified success; unknown usage
     await expect(
       result.getByRole('heading', { name: 'Task incomplete', exact: true }),
     ).toBeVisible();
-    await expect(result).toContainText('WORKSPACE CHECKED');
-    await expect(result).not.toContainText('RUN BLOCKED');
+    await expect(result).toContainText('Workspace checked');
+    await expect(result).not.toContainText('Run blocked');
     await expectCompactResult(page, result, 'Task incomplete');
     await result.screenshot({ path: 'evidence/visual/relay-result-compact.png' });
     expect(requests).toBe(2);

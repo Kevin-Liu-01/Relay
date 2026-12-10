@@ -559,3 +559,56 @@ button.primary.run-trigger:hover:not(:disabled) {
     padding: 0 8px;
   }
 }
+
+/* Verdict: the grader's result and its checks, stated once. */
+.result-card {
+  margin: 8px 0 4px;
+  padding: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #ecf6f0;
+}
+.result-card.fail {
+  border: 0;
+  background: #fbf3e6;
+}
+.result-card > div:first-child {
+  align-items: flex-start;
+  gap: 10px;
+}
+.result-card h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.result-card .mini-label {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.result-card .outcome-checks {
+  margin: 14px 0 0;
+}
+.result-card .outcome-checks li {
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+.result-card .outcome-checks li.passed svg {
+  color: var(--pass);
+}
+.result-card .outcome-checks li.failed svg {
+  color: #91692d;
+}
+.result-card .result-metrics {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.result-card .result-metrics b {
+  color: var(--ink);
+  font-weight: 500;
+}
