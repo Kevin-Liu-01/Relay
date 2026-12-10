@@ -19,6 +19,7 @@
 }
 .review-header nav a {
   padding: 8px 12px;
+  white-space: nowrap;
   border-radius: 10px;
   color: #6d6574;
   font-weight: 500;
@@ -451,6 +452,10 @@
   .review-header {
     padding: 0 18px;
     gap: 16px;
+  }
+  .review-header nav a {
+    padding: 8px;
+    font-size: 13px;
   }
   .review-toolbar > .relay-select {
     min-width: 0;
