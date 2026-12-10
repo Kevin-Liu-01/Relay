@@ -122,10 +122,6 @@ export function TaskComparison({
             </p>
           ) : (
             <>
-              <p className="comparison-caption">
-                Required final values compared with {actualLabel.toLowerCase()}. Viewer only; not
-                sent to the agent.
-              </p>
               {['release-sync', 'design-handoff'].includes(contract.taskId) && (
                 <p className="comparison-caveat">
                   This task has a documented wording issue. These are the original grader
@@ -179,8 +175,7 @@ export function TaskComparison({
                   : 'See the final recorded check at the end of the run.'}
               </p>
               <p className="comparison-caption">
-                Field matches are a visual aid, not a new grade. The saved outcome remains
-                authoritative.
+                A viewer aid the agent never sees. The saved grade stands.
               </p>
             </>
           )}

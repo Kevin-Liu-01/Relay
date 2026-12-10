@@ -127,7 +127,7 @@ export function ResultCard({ episode, onReplay, onChooseModel }) {
         </span>
         <div>
           <h3>{outcome.title}</h3>
-          <span className="mini-label">{blocked ? 'Run blocked' : 'Workspace checked'}</span>
+          {blocked && <span className="mini-label">Run blocked</span>}
         </div>
       </div>
       {outcome.changeModel && onChooseModel && (

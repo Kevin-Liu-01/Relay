@@ -778,7 +778,7 @@ function App() {
                     className="cursor-disclosure"
                     title="Positions captured from browser events. Movement between positions is visually smoothed."
                   >
-                    Recorded cursor · smoothed
+                    Smoothed cursor
                   </span>
                 )}
               </div>
@@ -887,7 +887,10 @@ function App() {
               )}
               {decision ? (
                 <>
-                  <div className="section-label">
+                  <div
+                    className="section-label"
+                    title="Probabilities over this offered menu. They do not measure the chance of task success."
+                  >
                     <h3>Action probabilities</h3>
                     <span>{ranked.length} options</span>
                   </div>
@@ -918,9 +921,6 @@ function App() {
                       {allOptions ? 'Fewer options' : `All ${ranked.length} options`}
                     </button>
                   )}
-                  <p className="probability-note">
-                    Probabilities over this offered menu. Not a measured chance of task success.
-                  </p>
                 </>
               ) : actions.length ? (
                 <>
@@ -984,12 +984,8 @@ function App() {
                     Hidden grader
                   </span>
                 )}
-                {(run?.config.provider === 'typesafe' || mode === 'api') && (
-                  <p className="quiet-note">
-                    {run?.config.provider === 'typesafe'
-                      ? 'Text observation · candidate policy'
-                      : 'API is not a screenshot-policy benchmark'}
-                  </p>
+                {mode === 'api' && (
+                  <p className="quiet-note">API is not a screenshot-policy benchmark</p>
                 )}
                 <button className="full-width" disabled={!record} onClick={() => setModal('audit')}>
                   Inspect the evidence

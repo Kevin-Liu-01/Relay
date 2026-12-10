@@ -547,7 +547,8 @@ button.primary.run-trigger:hover:not(:disabled) {
   /* A phone keeps only the controls that can act right now, so a run's
      Stop and status fit one row. */
   .composer-actions > .icon:disabled,
-  .access-switch button:disabled:not([aria-pressed='true']) {
+  .access-switch button:disabled:not([aria-pressed='true']),
+  .access-switch:not(:has(button:enabled)) {
     display: none;
   }
   .run-actions {
@@ -645,4 +646,15 @@ button.primary.run-trigger:hover:not(:disabled) {
     flex: none;
     max-height: none;
   }
+}
+
+/* The frame and the spotlight already show progress; the status line stays
+   for screen readers only. */
+.decision-panel .thinking {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
